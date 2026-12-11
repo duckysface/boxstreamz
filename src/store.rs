@@ -92,6 +92,7 @@ fn state() -> Value {
             let mut v = serde_json::to_value(a).unwrap();
             v["stats"] = serde_json::to_value(Stats::load(&a.id)).unwrap();
             v["has_icon"] = json!(install::icon_png(&a.id).exists());
+            v["running"] = json!(crate::instance::is_running(&a.id));
             v["icon_v"] = json!(file_version(install::icon_png(&a.id)));
             let tv = file_version(install::thumb_jpg(&a.id));
             v["has_thumb"] = json!(tv > 0);
@@ -147,6 +148,10 @@ fn clean_app(v: &Value, store: &Store, existing_id: Option<&str>) -> Result<AppE
 }
 
 fn launch(id: &str) -> Result<(), String> {
+    // Déjà lancée (même en veille) : on la réveille au lieu d'en ouvrir une deuxième.
+    if crate::instance::signal(id, "show") {
+        return Ok(());
+    }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     Command::new(exe).args(["--app", id]).spawn().map_err(|e| format!("Lancement impossible : {e}"))?;
     Ok(())
@@ -211,7 +216,15 @@ fn handle(cmd: &str, v: &Value, window: &Window, proxy: &EventLoopProxy<Ev>) -> 
             let app = store.get(id).cloned().ok_or("App introuvable")?;
             store.apps.retain(|a| a.id != id);
             store.save().map_err(|e| e.to_string())?;
+            if crate::instance::signal(id, "quit") {
+                thread::sleep(std::time::Duration::from_millis(800));
+            }
             install::uninstall(&app);
+            Ok(Value::Null)
+        }
+        // « Fermer complètement » une app en veille ou ouverte.
+        "quit" => {
+            crate::instance::signal(id, "quit");
             Ok(Value::Null)
         }
         "launch" => {
@@ -312,7 +325,7 @@ pub fn run() -> wry::Result<()> {
         .with_decorations(false)
         .with_undecorated_shadow(true)
         .with_inner_size(LogicalSize::new(1320.0, 820.0))
-        .with_min_inner_size(LogicalSize::new(1000.0, 620.0))
+        .with_min_inner_size(LogicalSize::new(380.0, 560.0))
         .with_window_icon(crate::webapp::load_icon_rgba(None))
         .build(&event_loop)
         .expect("fenêtre");

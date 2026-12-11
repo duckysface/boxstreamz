@@ -1,16 +1,16 @@
-# État courant — mis à jour le 2026-12-11 20:59
+# État courant — mis à jour le 2026-12-11 21:47
 
 ## Objectif global
 Dashboard web (connexion admin / utilisateur) + Site vitrine / landing page, Application desktop (.exe / .dmg), API backend — détecté par Kosmos, à confirmer
 
 ## Tâche en cours
-Étape 9 : fait : v0.1.1 — store façon Play Store (icônes seules, bouclier sans chiffres, page Liens bloqués avec journal par app), style inspiré de softriver.co (Inter serré, puces pilule, JetBrains Mono pour les données), plus de captures de page, barres de défilement overlay, installateur Rust façon Chrome (setup/) remplaçant Inno Setup, --uninstall résultat : installateur testé sur le poste (installe, raccourcis, entrée Windows unique, lance l'app) — statut : TERMINÉ
+Étape 9 : fait : v0.1.2 — reprise à la dernière page, veille à la fermeture (instance unique par app, signaux Windows nommés), section Ouvertes + Fermer complètement, onglet Protection réparé, bordure de bannière retirée, store adaptatif (barre d'onglets en bas sous 860 px) résultat : session gardée et isolée testée (2 apps), veille/réveil/fermeture testés — statut : TERMINÉ
 
 ## Fait récemment
 - Mémoire partagée `.agents/memory/`, graphe et hooks installés
 
 ## Prochaine étape exacte
-Ajouter de vraies apps depuis le store et vérifier les icônes récupérées
+Version Android : attendre l'accord pour installer le SDK Android
 
 ## Action en cours au moment de l'arrêt (si applicable)
 - Commande / modification : aucune

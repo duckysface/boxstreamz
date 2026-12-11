@@ -17,3 +17,7 @@ Chaque entrée indique l'agent qui l'a écrite.
 ## 2026-12-11 20:59 — Session préproduction — claude-code — Étape 9 : Clôture
 - fait : v0.1.1 — store façon Play Store (icônes seules, bouclier sans chiffres, page Liens bloqués avec journal par app), style inspiré de softriver.co (Inter serré, puces pilule, JetBrains Mono pour les données), plus de captures de page, barres de défilement overlay, installateur Rust façon Chrome (setup/) remplaçant Inno Setup, --uninstall
 - résultat : installateur testé sur le poste (installe, raccourcis, entrée Windows unique, lance l'app)
+
+## 2026-12-11 21:47 — Session préproduction — claude-code — Étape 9 : Clôture
+- fait : v0.1.2 — reprise à la dernière page, veille à la fermeture (instance unique par app, signaux Windows nommés), section Ouvertes + Fermer complètement, onglet Protection réparé, bordure de bannière retirée, store adaptatif (barre d'onglets en bas sous 860 px)
+- résultat : session gardée et isolée testée (2 apps), veille/réveil/fermeture testés

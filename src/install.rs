@@ -305,7 +305,20 @@ pub fn uninstall(app: &AppEntry) {
     let _ = fs::remove_file(stats_path(&app.id));
     let _ = fs::remove_file(thumb_jpg(&app.id));
     let _ = fs::remove_file(blocked_path(&app.id));
+    let _ = fs::remove_file(session_path(&app.id));
     let _ = fs::remove_dir_all(config::sub("profiles").join(&app.id));
+}
+
+// ---------- Dernière page ouverte ----------
+
+fn session_path(id: &str) -> PathBuf {
+    config::sub("sessions").join(format!("{id}.txt"))
+}
+pub fn load_last_url(id: &str) -> Option<String> {
+    fs::read_to_string(session_path(id)).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+}
+pub fn save_last_url(id: &str, url: &str) {
+    let _ = fs::write(session_path(id), url);
 }
 
 // ---------- Journal des liens bloqués ----------

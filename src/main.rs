@@ -9,6 +9,7 @@
 mod config;
 mod filters;
 mod install;
+mod instance;
 mod store;
 mod webapp;
 

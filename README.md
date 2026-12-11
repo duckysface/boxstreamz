@@ -28,7 +28,7 @@ Dans une app : `Alt+←` / `Alt+→` pour précédent et suivant, `Alt+Début` p
 | Redirections et pages externes | La fenêtre reste sur le site de l'app (et les domaines autorisés) ; toute navigation vers un autre site est annulée |
 | Nouveaux onglets et fenêtres | Aucun : `window.open`, `about:blank`, `target="_blank"`, faux clics générés par script et formulaires vers un nouvel onglet sont bloqués. Un vrai clic sur un lien du même site s'ouvre dans la même fenêtre |
 | Pistage | Prévention de pistage **stricte** de WebView2, en-têtes `Sec-GPC: 1` et `DNT: 1` |
-| Mélange des comptes | Chaque app a son propre profil (cookies, connexions), séparé des autres |
+| Mélange des comptes | Chaque app a son propre navigateur : cookies, connexions et stockage gardés d'une ouverture à l'autre, séparés des autres apps. L'app rouvre sur la dernière page consultée |
 
 Les listes se mettent à jour automatiquement tous les 4 jours, ou à la demande avec la cloche du store.
 

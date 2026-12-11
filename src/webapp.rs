@@ -25,6 +25,7 @@ use wry::{NewWindowResponse, ScrollBarStyle, WebContext, WebView, WebViewBuilder
 use crate::{
     config::{self, AppEntry, Store},
     install::{self, BlockedEntry, Stats},
+    instance::{self, Instance, Signal},
 };
 
 enum Ev {
@@ -33,6 +34,10 @@ enum Ev {
     Loaded,
     Title(String),
     Fullscreen(bool),
+    /// Réveil demandé (l'app a été rouverte depuis le store ou un raccourci).
+    Show,
+    /// « Fermer complètement » demandé depuis le store.
+    Quit,
 }
 
 const INIT_JS: &str = include_str!("../assets/inject.js");
@@ -80,6 +85,18 @@ pub fn load_icon_rgba(id: Option<&str>) -> Option<Icon> {
 pub fn run(app: AppEntry) -> wry::Result<()> {
     let event_loop = EventLoopBuilder::<Ev>::with_user_event().build();
     let proxy = event_loop.create_proxy();
+
+    // Une seule instance par app : si elle tourne déjà (même en veille), on la réveille.
+    let sig_proxy = proxy.clone();
+    let Some(_instance) = Instance::acquire(&app.id, move |s| {
+        let _ = sig_proxy.send_event(match s {
+            Signal::Show => Ev::Show,
+            Signal::Quit => Ev::Quit,
+        });
+    }) else {
+        instance::signal(&app.id, "show");
+        return Ok(());
+    };
 
     let window = WindowBuilder::new()
         .with_title(&app.name)
@@ -154,7 +171,11 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
     if let Err(e) = unsafe { install_network_blocker(&webview, engine.clone(), allow.clone(), pending.clone(), proxy.clone()) } {
         eprintln!("blocage réseau indisponible : {e:?}");
     }
-    webview.load_url(&app.url)?;
+    // Reprend là où on s'était arrêté (film, page, compte) : dernière page du site, sinon l'accueil.
+    // Cookies et connexions sont gardés par le profil propre à l'app (profiles/<id>).
+    let start = install::load_last_url(&app.id).filter(|u| allow.url_ok(u)).unwrap_or_else(|| app.url.clone());
+    webview.load_url(&start)?;
+    let mut last_url = start;
 
     // Exceptions cosmétiques de la page en cours.
     // (url de la page, exceptions, generichide) de la page en cours.
@@ -162,15 +183,45 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
     let base_title = app.name.clone();
     let app_id = app.id.clone();
     let mut last_save = Instant::now();
+    // Veille (comme une app de téléphone en arrière-plan) : la page est suspendue peu après la fermeture.
+    let mut suspend_at: Option<Instant> = None;
+    let mut asleep = false;
 
     event_loop.run(move |event, _, control_flow| {
-        *control_flow = ControlFlow::WaitUntil(Instant::now() + Duration::from_secs(10));
-        let _ = &ctx;
+        let wake = Instant::now() + Duration::from_secs(10);
+        *control_flow = ControlFlow::WaitUntil(suspend_at.map_or(wake, |t| t.min(wake)));
+        let _ = (&ctx, &_instance);
         match event {
             Event::NewEvents(StartCause::ResumeTimeReached { .. }) => {}
+            // Fermer la fenêtre = mettre en veille : session, page et position de lecture restent intactes.
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
+                remember_url(&webview, &allow, &app_id, &mut last_url);
+                flush_stats(&stats, &pending, &app_id);
+                if window.fullscreen().is_some() {
+                    window.set_fullscreen(None);
+                }
+                let _ = webview.evaluate_script(PAUSE_MEDIA_JS);
+                unsafe { set_muted(&webview, true) };
+                window.set_visible(false);
+                asleep = true;
+                suspend_at = Some(Instant::now() + Duration::from_millis(1200));
+            }
+            Event::UserEvent(Ev::Show) => {
+                suspend_at = None;
+                if asleep {
+                    asleep = false;
+                    let _ = webview.set_visible(true);
+                    unsafe { set_muted(&webview, false) };
+                }
+                window.set_visible(true);
+                window.set_minimized(false);
+                window.set_focus();
+            }
+            Event::UserEvent(Ev::Quit) => {
+                remember_url(&webview, &allow, &app_id, &mut last_url);
                 flush_stats(&stats, &pending, &app_id);
                 *control_flow = ControlFlow::Exit;
+                return;
             }
             Event::UserEvent(Ev::Title(t)) => {
                 let t = t.trim();
@@ -180,7 +231,7 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
                     format!("{t} — {base_title}")
                 });
             }
-            Event::UserEvent(Ev::Loaded) => {}
+            Event::UserEvent(Ev::Loaded) => remember_url(&webview, &allow, &app_id, &mut last_url),
             Event::UserEvent(Ev::Fullscreen(on)) => {
                 window.set_fullscreen(on.then_some(Fullscreen::Borderless(None)));
             }
@@ -262,11 +313,50 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
             }
             _ => {}
         }
+        if suspend_at.is_some_and(|t| Instant::now() >= t) {
+            suspend_at = None;
+            if asleep {
+                let _ = webview.set_visible(false);
+                unsafe { try_suspend(&webview) };
+            }
+        }
         if last_save.elapsed() > Duration::from_secs(10) {
+            // Aussi pour les sites à navigation interne (pushState) qui ne rechargent pas la page.
+            remember_url(&webview, &allow, &app_id, &mut last_url);
             flush_stats(&stats, &pending, &app_id);
             last_save = Instant::now();
         }
     });
+}
+
+/// Met en pause les vidéos et sons de la page (cadre principal) avant la veille.
+const PAUSE_MEDIA_JS: &str = "document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}})";
+
+unsafe fn set_muted(webview: &WebView, muted: bool) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_8;
+    use windows::core::Interface;
+    if let Ok(w8) = webview.webview().cast::<ICoreWebView2_8>() {
+        let _ = unsafe { w8.SetIsMuted(muted) };
+    }
+}
+
+/// Suspend la page en veille (timers et scripts arrêtés, mémoire réduite) ; reprend à l'affichage.
+unsafe fn try_suspend(webview: &WebView) {
+    use webview2_com::{Microsoft::Web::WebView2::Win32::ICoreWebView2_3, TrySuspendCompletedHandler};
+    use windows::core::Interface;
+    if let Ok(w3) = webview.webview().cast::<ICoreWebView2_3>() {
+        let _ = unsafe { w3.TrySuspend(&TrySuspendCompletedHandler::create(Box::new(|_, _| Ok(())))) };
+    }
+}
+
+/// Note la page en cours (seulement si elle appartient au site de l'app).
+fn remember_url(webview: &WebView, allow: &Allow, id: &str, last: &mut String) {
+    if let Ok(u) = webview.url() {
+        if u != *last && u.starts_with("http") && allow.url_ok(&u) {
+            install::save_last_url(id, &u);
+            *last = u;
+        }
+    }
 }
 
 fn flush_stats(stats: &Rc<RefCell<Stats>>, pending: &Rc<RefCell<Vec<BlockedEntry>>>, id: &str) {
