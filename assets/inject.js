@@ -20,48 +20,6 @@
     root.appendChild(st);
   };
 
-  // ---------- Notification « bloqué » ----------
-  let toastBox = null;
-  const toast = (kind, host, url) => {
-    if (!document.body) return;
-    if (!toastBox) {
-      toastBox = document.createElement('div');
-      const sh = toastBox.attachShadow({ mode: 'closed' });
-      sh.innerHTML = `<style>
-        :host{all:initial}
-        .wrap{position:fixed;right:18px;bottom:18px;z-index:2147483647;display:flex;flex-direction:column;gap:8px;
-          font:13px/1.35 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
-        .t{display:flex;align-items:center;gap:12px;min-width:300px;max-width:420px;padding:12px 14px;border-radius:12px;
-          background:rgba(20,22,44,.94);color:#e8eaf6;border:1px solid rgba(255,255,255,.08);
-          box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(14px);animation:in .22s ease-out}
-        .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(3,206,164,.14);color:#03CEA4}
-        .tx{flex:1;min-width:0}
-        .h{font-weight:600}
-        .s{color:#8b90b5;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        button{flex:none;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;
-          background:rgba(255,255,255,.07);color:#c9cdf0}
-        button:hover{background:rgba(255,255,255,.13)}
-        @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-      </style><div class="wrap"></div>`;
-      toastBox._wrap = sh.querySelector('.wrap');
-      document.documentElement.appendChild(toastBox);
-    }
-    const label = kind === 'popup' ? 'Pop-up bloquée' : 'Redirection bloquée';
-    const el = document.createElement('div');
-    el.className = 't';
-    el.innerHTML = `<div class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-      <div class="tx"><div class="h"></div><div class="s"></div></div><button type="button">Autoriser</button>`;
-    el.querySelector('.h').textContent = label;
-    el.querySelector('.s').textContent = host;
-    // « Autoriser » seulement pour une page d'un autre site (pas pour about:blank ni le site lui-même).
-    if (url) el.querySelector('button').onclick = () => { send({ t: 'allow', host, url }); el.remove(); };
-    else el.querySelector('button').remove();
-    const w = toastBox._wrap;
-    while (w.children.length >= 3) w.firstChild.remove();
-    w.appendChild(el);
-    setTimeout(() => el.remove(), 5000);
-  };
-
   // ---------- Règles cosmétiques génériques (classes / ids de la page) ----------
   const seenC = new Set(), seenI = new Set();
   let qC = [], qI = [], timer = 0;
@@ -115,7 +73,7 @@
     if (f && f.target && f.target !== '_self' && f.target !== '_top') f.target = '_self';
   }, true);
 
-  window.__bx = { css: addCss, toast };
+  window.__bx = { css: addCss };
   send({ t: 'hello', url: location.href });
 
   const start = () => {

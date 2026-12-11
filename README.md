@@ -16,7 +16,7 @@ Prérequis : Windows 10 (1809+) ou 11, avec le runtime WebView2 (déjà présent
 2. **Store** (ou `Ctrl+N`) : coller un lien, donner un nom, puis **Installer**. L'icône du site est récupérée et un raccourci est créé dans le menu Démarrer (et sur le Bureau si coché).
 3. Ouvrir l'app depuis le store, le menu Démarrer ou le Bureau.
 
-Dans une app : `Alt+←` / `Alt+→` pour précédent et suivant, `Alt+Début` pour revenir à l'accueil du site, `F5` pour recharger, `F11` pour le plein écran. Quand quelque chose est bloqué, une notification s'affiche. Pour une page externe légitime (par exemple une connexion via un autre domaine), le bouton **Autoriser** l'ajoute aux domaines permis de cette app.
+Dans une app : `Alt+←` / `Alt+→` pour précédent et suivant, `Alt+Début` pour revenir à l'accueil du site, `F5` pour recharger, `F11` pour le plein écran. Le blocage est silencieux : rien ne s'affiche dans la page, les compteurs sont visibles dans le store. Pour une page externe légitime (par exemple une connexion via un autre domaine), ajoute ce domaine avec **Modifier** dans le store (clic droit sur l'app).
 
 ## Ce qui est bloqué
 

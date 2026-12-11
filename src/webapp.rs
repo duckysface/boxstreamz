@@ -194,13 +194,8 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
                         _ => s.blocked_redirects += 1,
                     }
                 }
-                let js = format!(
-                    "window.__bx&&__bx.toast({},{},{})",
-                    json!(kind),
-                    json!(host),
-                    json!(url)
-                );
-                let _ = webview.evaluate_script(&js);
+                // Blocage silencieux : rien n'apparaît dans la page, seuls les compteurs du store évoluent.
+                let _ = (host, url);
             }
             Event::UserEvent(Ev::Ipc(msg)) => {
                 let Ok(v) = serde_json::from_str::<Value>(&msg) else { return };
