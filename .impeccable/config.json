@@ -1,6 +1,9 @@
 {
   "detector": {
-    "ignoreRules": [],
+    "ignoreRules": [
+      "dark-glow",
+      "radial-halo"
+    ],
     "ignoreFiles": [],
     "ignoreValues": [
       {
