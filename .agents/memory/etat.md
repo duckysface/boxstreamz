@@ -1,16 +1,16 @@
-# État courant — mis à jour le 2026-12-11 20:22
+# État courant — mis à jour le 2026-12-11 20:40
 
 ## Objectif global
 Dashboard web (connexion admin / utilisateur) + Site vitrine / landing page, Application desktop (.exe / .dmg), API backend — détecté par Kosmos, à confirmer
 
 ## Tâche en cours
-Infra agents ajoutée à un projet existant — statut : PRÊT, développement en cours
+Étape 9 : fait : BoxStreamz 0.1.0 (Rust, tao + wry/WebView2, adblock-rust 19 listes + scriptlets Brave, blocage silencieux des pop-ups/about:blank/redirections, store calqué sur la maquette fournie, installateur Inno Setup) résultat : dépôt privé duckysface/boxstreamz, release v0.1.0 avec BoxStreamz-Setup-0.1.0.exe — statut : TERMINÉ
 
 ## Fait récemment
 - Mémoire partagée `.agents/memory/`, graphe et hooks installés
 
 ## Prochaine étape exacte
-Lancer le projet existant (`cargo run`) et vérifier qu'il démarre, puis remplacer les données factices de `assets/store.html` par l'appel `POST /api/auth/login`
+Tester l'installateur v0.1.0 sur le poste, ajouter les premières apps, vérifier les captures du store
 
 ## Action en cours au moment de l'arrêt (si applicable)
 - Commande / modification : aucune
