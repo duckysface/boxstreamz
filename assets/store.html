@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>BoxStreamz</title>
+<style>
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bebas Neue";font-weight:400;font-display:swap;src:url("/fonts/bebas-neue-400-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
+@font-face{font-family:"Bebas Neue";font-weight:400;font-display:swap;src:url("/fonts/bebas-neue-400-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  /* Palette relevée sur la maquette de référence */
+  --bg:#16172a;            /* fond unique des 3 colonnes */
+  --line:#25263b;          /* séparateurs */
+  --line-2:#2f3049;        /* bordures des champs / pastille active */
+  --fill:#22233a;          /* pastille active, cloche, champs */
+  --fill-2:#1c1d32;        /* tuiles */
+  --tx:#f1f2f8;            /* texte principal */
+  --tx-2:#9799b3;          /* texte secondaire, onglets inactifs */
+  --tx-3:#7f82a1;          /* libellés de section */
+  --tx-dim:#5b5e7c;        /* « Prête à lancer » (atténué comme sur la maquette) */
+  --blue:#2f6cf5;          /* bouton principal, lien « Tout voir » */
+  --blue-hi:#4a80ff;
+  --pill-bg:#28377a; --pill-tx:#9fb6ff;
+  --red:#e5484d; --red-bg:#4a1d2a; --red-tx:#ff7b80;
+  --green:#34c759;
+  --teal:#03CEA4;
+  --r-win:10px; --r-hero:14px; --r-card:9px; --r-ctl:7px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  font-family:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-size:13px;line-height:1.35;
+  -webkit-font-smoothing:antialiased;user-select:none}
+::selection{background:rgba(47,108,245,.45);color:#fff}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit;caret-color:var(--blue-hi)}
+:focus-visible{outline:2px solid var(--blue-hi);outline-offset:2px;border-radius:6px}
+svg{display:block;flex:none}
+img{display:block}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#2a2b44;border-radius:4px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:grid;grid-template-columns:258px minmax(0,1fr) 262px;height:100vh;background:var(--bg)}
+.app.nosb{grid-template-columns:0 minmax(0,1fr) 262px}
+.app.nosb .side{visibility:hidden}
+
+/* ================= Barre latérale ================= */
+.side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.tb{height:46px;display:flex;align-items:center;padding:0 12px 0 16px;flex:none}
+.dots{display:flex;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;position:relative}
+.dot svg{position:absolute;inset:0;margin:auto;width:8px;height:8px;opacity:0;transition:opacity .12s}
+.dots:hover .dot svg{opacity:.8}
+.d-r{background:#ff5f57}.d-y{background:#febc2e}.d-g{background:#28c840}
+.ib{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--tx-2)}
+.ib:hover{background:var(--fill);color:var(--tx)}
+.ib:disabled{opacity:.4;cursor:default;background:none}
+.grow{flex:1;align-self:stretch}
+.acct{display:flex;align-items:center;gap:9px;padding:4px 12px 14px 16px}
+.acct .lg{width:22px;height:22px;border-radius:50%;background:#0f1024;display:grid;place-items:center}
+.acct .lg img{width:15px;height:15px}
+.acct b{flex:1;font-weight:500;font-size:13px}
+.me{display:flex;align-items:center;gap:3px;color:var(--tx-2)}
+.me i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,#03CEA4 0%,#06258F 100%);border:1.5px solid rgba(255,255,255,.18)}
+.nav{padding:0 10px;display:flex;flex-direction:column;gap:3px}
+.ni{display:flex;align-items:center;gap:11px;height:36px;padding:0 12px;border-radius:var(--r-ctl);color:var(--tx-2);
+  border:1px solid transparent;transition:background .15s,color .15s}
+.ni:hover{background:rgba(255,255,255,.035);color:var(--tx)}
+.ni.on{background:var(--fill);border-color:var(--line-2);color:var(--tx)}
+.ni svg{width:15px;height:15px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 20px;margin-bottom:8px;color:var(--tx-3);font-size:11.5px}
+.sh .ib{width:20px;height:20px}
+.lst{padding:0 10px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:var(--r-ctl);width:100%;text-align:left;color:var(--tx)}
+.li:hover{background:rgba(255,255,255,.035)}
+.li .ic{width:20px;height:20px;border-radius:5px;object-fit:cover;flex:none}
+.li.big{padding:5px 10px}
+.li.big .ic{width:32px;height:32px;border-radius:6px}
+.li .nm{flex:1;min-width:0}
+.li .nm b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .nm small{display:block;color:var(--tx-3);font-size:11.5px;margin-top:1px}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:600;
+  background:var(--red-bg);color:var(--red-tx)}
+.empty{color:var(--tx-3);font-size:12px;padding:4px 20px}
+.fav{flex:1}
+
+/* ================= Zone centrale ================= */
+.main{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.top{height:76px;display:flex;align-items:center;gap:22px;padding:8px 52px 0;flex:none}
+.tab{color:var(--tx-2);font-weight:500;padding:6px 0;transition:color .15s}
+.tab:hover{color:var(--tx)}
+.tab.on{color:var(--tx)}
+.bell{width:30px;height:30px;border-radius:var(--r-ctl);display:grid;place-items:center;background:var(--fill);border:1px solid var(--line-2);color:var(--tx)}
+.bell:hover{background:#2a2b45}
+.bell.spin svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.scroll{flex:1;overflow:auto;padding:22px 52px 34px}
+.view{display:none;max-width:1000px}
+.view.on{display:block;animation:in .25s var(--ease)}
+@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* --- bannière --- */
+.hero{position:relative;aspect-ratio:16/8.8;max-height:440px;width:100%;border-radius:var(--r-hero);overflow:hidden;
+  border:1px solid rgba(255,255,255,.16);background:#2a4590;isolation:isolate}
+.hero .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;z-index:-2}
+.hero .tint{position:absolute;inset:0;z-index:-1;
+  background:
+    linear-gradient(90deg,rgba(18,30,88,.92) 0%,rgba(30,52,138,.72) 38%,rgba(52,88,180,.22) 66%,rgba(0,0,0,0) 85%),
+    linear-gradient(0deg,rgba(14,20,60,.55) 0%,rgba(14,20,60,0) 50%)}
+.hero .tl{position:absolute;left:18px;top:16px;width:26px;height:26px;display:grid;place-items:center}
+.hero .tl img{width:22px;height:22px;border-radius:5px;object-fit:cover}
+.hero .tr{position:absolute;right:16px;top:14px;display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.8)}
+.hero .tr i{width:26px;height:26px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.35);background:#0f1024;display:grid;place-items:center}
+.hero .tr i img{width:100%;height:100%;object-fit:cover}
+.hero .body{position:absolute;left:28px;bottom:28px;right:44%;display:flex;flex-direction:column;align-items:flex-start}
+.hero h1{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(44px,5.4vw,68px);line-height:.88;letter-spacing:.01em;
+  text-transform:uppercase;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.hero .sub{font-size:8.5px;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.82);margin:3px 0 22px 2px;font-weight:600}
+.pill{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:4px;font-size:10.5px;font-weight:500;
+  background:var(--pill-bg);color:var(--pill-tx);margin-bottom:8px}
+.hero p{font-size:15px;font-weight:600;line-height:1.38;max-width:400px;margin-bottom:22px;color:#fff;text-wrap:balance}
+.cta{display:flex;align-items:center;gap:16px}
+.btn{height:38px;padding:0 34px;border-radius:6px;background:var(--blue);color:#fff;font-weight:500;display:inline-flex;align-items:center;gap:8px;
+  transition:background .15s}
+.btn:hover{background:var(--blue-hi)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:var(--fill);border:1px solid var(--line-2);padding:0 20px}
+.btn.ghost:hover{background:#2a2b45}
+.btn.danger{background:var(--red-bg);color:var(--red-tx);padding:0 20px}
+.cta span{color:#fff;font-size:13px}
+
+/* --- rangées de cartes --- */
+.sec{display:flex;align-items:center;gap:8px;margin:30px 0 14px}
+.sec h2{font-size:15px;font-weight:600}
+.cnt{min-width:20px;height:20px;padding:0 6px;border-radius:6px;display:grid;place-items:center;background:var(--fill);font-size:11px;color:var(--tx-2)}
+.lnk{margin-left:auto;color:var(--blue-hi);font-weight:500;display:flex;align-items:center;gap:5px}
+.lnk:hover{color:#7aa3ff}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 28px) / 2.6);gap:14px;overflow-x:auto;padding-bottom:4px;
+  -webkit-mask:linear-gradient(90deg,#000 86%,transparent);scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px 14px}
+.card{min-width:0;cursor:pointer;outline-offset:3px}
+.thumb{position:relative;aspect-ratio:16/8.7;border-radius:var(--r-card);overflow:hidden;background:#1d1f3a;border:1px solid rgba(255,255,255,.08);isolation:isolate}
+.thumb .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;z-index:-2;transition:transform .35s var(--ease)}
+.thumb .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,12,35,.45) 0%,rgba(10,12,35,0) 40%)}
+.thumb .gen{position:absolute;inset:0;z-index:-2;display:grid;place-items:center}
+.thumb .gen img,.thumb .gen .letter{width:30%;aspect-ratio:1;border-radius:20%;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.thumb .tl{position:absolute;left:8px;top:8px;width:22px;height:22px;border-radius:5px;background:rgba(14,16,44,.78);display:grid;place-items:center}
+.thumb .tl img{width:14px;height:14px;border-radius:3px;object-fit:cover}
+.thumb .tr{position:absolute;right:8px;top:7px;display:flex;align-items:center;gap:6px;color:#fff;font-size:11px;font-weight:600;
+  text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.thumb .tr i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(3,206,164,.92);border:1.5px solid rgba(255,255,255,.7)}
+.card:hover .thumb .art{transform:scale(1.035)}
+.card:hover .thumb{border-color:rgba(255,255,255,.2)}
+.meta{display:flex;align-items:center;gap:4px;margin-top:9px;color:var(--tx-2)}
+.meta b{flex:1;font-weight:400;color:var(--tx-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .ib{width:22px;height:22px}
+.card small{display:block;color:var(--tx-dim);font-size:12px;margin-top:3px}
+.letter{display:grid;place-items:center;font-weight:700;color:#fff}
+
+/* --- formulaire --- */
+.form{max-width:560px;background:#1a1b31;border:1px solid var(--line-2);border-radius:var(--r-hero);padding:24px}
+.form h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.form .hint{color:var(--tx-2);margin-bottom:20px;line-height:1.55;max-width:62ch}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;color:var(--tx-2);font-size:12px;margin-bottom:6px}
+.inp{width:100%;height:38px;padding:0 12px;border-radius:var(--r-ctl);background:#121326;border:1px solid var(--line-2);outline:none;user-select:text}
+.inp::placeholder{color:#7a7d9c}
+.inp:focus{border-color:var(--blue-hi)}
+.chk{display:flex;align-items:center;gap:10px;margin:6px 0 10px;color:var(--tx-2);cursor:pointer;width:max-content}
+.chk input{width:16px;height:16px;accent-color:var(--blue)}
+.err{color:var(--red-tx);min-height:18px;margin:4px 0 8px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;max-width:560px}
+.feat div{border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--tx-2);font-size:12px;line-height:1.5}
+.feat b{display:block;color:var(--tx);margin-bottom:3px;font-weight:600}
+
+/* ================= Panneau droit ================= */
+.right{border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.rtop{height:46px;display:flex;align-items:center;gap:18px;padding:0 12px 0 16px;flex:none}
+.rtab{color:var(--tx-2);font-weight:500;display:flex;align-items:center;gap:7px}
+.rtab.on{color:var(--tx)}
+.rtab .dotc{min-width:17px;height:17px;padding:0 4px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;
+  border:1.5px solid var(--red);color:var(--red-tx)}
+.rsearch{display:flex;gap:8px;padding:4px 12px 14px 16px;border-bottom:1px solid var(--line)}
+.sbox{flex:1;display:flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:var(--r-ctl);background:#121326;border:1px solid var(--line-2);color:var(--tx-2)}
+.sbox input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:12px;user-select:text}
+.sbox input::placeholder{color:#8a8dab}
+.sq{width:30px;height:30px;border-radius:var(--r-ctl);display:grid;place-items:center;color:var(--tx-2)}
+.sq:hover{background:var(--fill);color:var(--tx)}
+.rlist{flex:1;overflow:auto;padding-bottom:10px}
+.rsh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px 20px;color:var(--tx-3);font-size:11.5px}
+.rsh .cnt{height:18px;min-width:18px;font-size:10.5px}
+.ri{display:flex;align-items:center;gap:11px;padding:7px 14px 7px 18px;width:100%;text-align:left}
+.ri:hover{background:rgba(255,255,255,.03)}
+.av{position:relative;width:32px;height:32px;flex:none}
+.av img,.av .letter{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#23264a}
+.av i{position:absolute;left:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);background:var(--green)}
+.av i.off{background:var(--red)}
+.ri .nm{flex:1;min-width:0}
+.ri .nm b{display:block;font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri .nm small{display:block;color:var(--tx-2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--fill-2);border:1px solid var(--line-2);flex:none}
+.tile.t{color:var(--teal)}.tile.b{color:#8fb0ff}.tile.r{color:var(--red-tx)}
+.rfoot{border-top:1px solid var(--line);padding:12px 16px 14px 20px;color:var(--tx-2);font-size:11.5px;line-height:1.55}
+.rfoot b{color:var(--tx);font-weight:600}
+
+/* ================= menus, notifications, fenêtre de confirmation ================= */
+.menu{position:fixed;z-index:50;min-width:210px;padding:5px;border-radius:10px;background:#1f2038;border:1px solid var(--line-2);
+  box-shadow:0 14px 32px rgba(0,0,0,.45);display:none}
+.menu.on{display:block}
+.menu button{display:flex;align-items:center;width:100%;height:32px;padding:0 10px;border-radius:6px;color:var(--tx-2);text-align:left}
+.menu button:hover{background:rgba(255,255,255,.05);color:var(--tx)}
+.menu button.del{color:var(--red-tx)}
+.menu hr{border:0;height:1px;background:var(--line);margin:4px 2px}
+.toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{padding:10px 16px;border-radius:9px;background:#22233d;border:1px solid var(--line-2);box-shadow:0 10px 26px rgba(0,0,0,.4);animation:in .2s var(--ease)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(8,9,22,.6);display:none;place-items:center}
+.modal.on{display:grid}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- ================= Barre latérale ================= -->
+  <aside class="side">
+    <div class="tb" data-drag>
+      <div class="dots">
+        <button class="dot d-r" data-win="close" aria-label="Fermer"><svg viewBox="0 0 10 10" stroke="#4d0000" stroke-width="1.6"><path d="M2 2l6 6M8 2l-6 6"/></svg></button>
+        <button class="dot d-y" data-win="minimize" aria-label="Réduire"><svg viewBox="0 0 10 10" stroke="#5a3d00" stroke-width="1.6"><path d="M1.5 5h7"/></svg></button>
+        <button class="dot d-g" data-win="maximize" aria-label="Agrandir"><svg viewBox="0 0 10 10" fill="#0a4d12"><path d="M2 2h4.5L2 6.5zM8 8H3.5L8 3.5z"/></svg></button>
+      </div>
+      <button class="ib" id="sbToggle" aria-label="Masquer la barre latérale" style="margin-left:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
+      <div class="grow" data-drag></div>
+      <button class="ib" id="back" aria-label="Précédent"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="ib" id="fwd" aria-label="Suivant"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="acct" data-drag>
+      <span class="lg"><img src="/logo.svg" alt=""></span>
+      <b>BoxStreamz</b>
+      <span class="me" title="Protection active"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></i>
+        <svg width="9" height="14" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l3-3 3 3M2 10l3 3 3-3"/></svg></span>
+    </div>
+    <nav class="nav">
+      <button class="ni on" data-view="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 2.6a1 1 0 0 1 1.4 0l8.5 8A1 1 0 0 1 20.5 12H19v8a1 1 0 0 1-1 1h-4v-6h-4v6H6a1 1 0 0 1-1-1v-8H3.5a1 1 0 0 1-.7-1.7z"/></svg>Accueil</button>
+      <button class="ni" data-view="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Rechercher</button>
+      <button class="ni" data-view="store"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h16l-1.2 10.2A2 2 0 0 1 16.8 21H7.2a2 2 0 0 1-2-1.8zM8 9V7a4 4 0 0 1 8 0v2h-2V7a2 2 0 0 0-4 0v2z"/></svg>Store</button>
+      <button class="ni" data-view="library"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="M15.2 5.3l3.8-1 3.9 14.6-3.8 1z"/></svg>Bibliothèque</button>
+    </nav>
+    <div class="sep"></div>
+    <div class="sh">Mes apps</div>
+    <div class="lst" id="sbApps" style="max-height:150px"></div>
+    <div class="sep"></div>
+    <div class="sh">Mes favoris <button class="ib" data-view="store" aria-label="Ajouter une app"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="lst fav" id="sbFav"></div>
+  </aside>
+
+  <!-- ================= Zone centrale ================= -->
+  <main class="main">
+    <div class="top" data-drag>
+      <button class="tab on" data-view="home">Général</button>
+      <button class="tab" data-view="recent">Récentes</button>
+      <button class="tab" data-view="store">Découvrir</button>
+      <div class="grow" data-drag></div>
+      <button class="bell" id="bell" aria-label="Mettre à jour les listes de filtres" title="Mettre à jour les listes de filtres"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6 6 0 0 0-6 6v3.6L4.3 15A1 1 0 0 0 5.2 16.5h13.6a1 1 0 0 0 .9-1.5L18 11.6V8a6 6 0 0 0-6-6zm-2.6 16a2.7 2.7 0 0 0 5.2 0z"/></svg></button>
+    </div>
+    <div class="scroll" id="scroll">
+      <section class="view on" id="v-home">
+        <div class="hero" id="hero"></div>
+        <div class="sec"><h2>Reprendre mes apps</h2><span class="cnt" id="resumeCnt">0</span>
+          <button class="lnk" data-view="library">Tout voir <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <div class="row" id="resume"></div>
+      </section>
+      <section class="view" id="v-recent">
+        <div class="sec" style="margin-top:0"><h2>Ouvertes récemment</h2><span class="cnt" id="recentCnt">0</span></div>
+        <div class="grid" id="recent"></div>
+      </section>
+      <section class="view" id="v-search">
+        <div class="sbox" style="height:40px;max-width:560px;margin-bottom:22px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+          <input id="q" placeholder="Rechercher une app ou un site" aria-label="Rechercher une app" style="font-size:13px"></div>
+        <div class="grid" id="results"></div>
+      </section>
+      <section class="view" id="v-store">
+        <form class="form" id="addForm" autocomplete="off">
+          <h3 id="formTitle">Installer un site comme app</h3>
+          <div class="hint">Colle un lien : BoxStreamz en fait une app avec sa propre fenêtre et son icône dans le menu Démarrer. Pubs, redirections, pop-ups et traqueurs sont bloqués.</div>
+          <label class="fld"><span>Lien du site</span><input class="inp" name="url" placeholder="https://exemple.com" required></label>
+          <label class="fld"><span>Nom de l'app</span><input class="inp" name="name" placeholder="Rempli automatiquement"></label>
+          <label class="fld"><span>Domaines autorisés en plus (facultatif, séparés par des virgules)</span><input class="inp" name="domains" placeholder="accounts.google.com, cdn.exemple.net"></label>
+          <label class="chk"><input type="checkbox" name="desktop"> Créer aussi un raccourci sur le Bureau</label>
+          <label class="chk"><input type="checkbox" name="favorite" checked> Ajouter aux favoris</label>
+          <div class="err" id="formErr" role="alert"></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn" type="submit" id="formBtn"><span>Installer</span></button>
+            <button class="btn ghost" type="button" id="formCancel" style="display:none">Annuler</button>
+          </div>
+        </form>
+        <div class="feat">
+          <div><b>Pubs et traqueurs</b>EasyList, EasyPrivacy, uBlock (filtres, vie privée, malveillants) et Peter Lowe.</div>
+          <div><b>Redirections</b>La fenêtre reste sur le site. Pages externes, pop-ups et about:blank sont bloqués.</div>
+          <div><b>Profil isolé</b>Chaque app garde ses propres cookies et connexions.</div>
+        </div>
+      </section>
+      <section class="view" id="v-library">
+        <div class="sec" style="margin-top:0"><h2>Bibliothèque</h2><span class="cnt" id="libCnt">0</span>
+          <button class="lnk" data-view="store">Ajouter une app <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div class="grid" id="library"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= Panneau droit ================= -->
+  <aside class="right">
+    <div class="rtop" data-drag>
+      <button class="rtab on">Protection</button>
+      <button class="rtab" id="rtabBlocked">Bloqués <span class="dotc" id="totBadge">0</span></button>
+      <div class="grow" data-drag></div>
+      <button class="ib" id="openData" aria-label="Ouvrir le dossier des données" title="Ouvrir le dossier des données"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></button>
+    </div>
+    <div class="rsearch">
+      <div class="sbox"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="rq" placeholder="Rechercher une app" aria-label="Filtrer les apps"></div>
+      <button class="sq" data-view="store" aria-label="Ajouter une app"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="8" r="4"/><path d="M2.5 20a7.5 7.5 0 0 1 12-6v6zM19 13v3h3v2h-3v3h-2v-3h-3v-2h3v-3z"/></svg></button>
+    </div>
+    <div class="rlist" id="rlist"></div>
+    <div class="rfoot" id="rfoot"></div>
+  </aside>
+</div>
+
+<div class="menu" id="menu" role="menu"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="modal" id="modal"><div class="form" style="width:430px" id="modalBox" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- IPC avec Rust ----------
+let seq = 0; const waiting = new Map();
+function call(cmd, data = {}) {
+  return new Promise((res, rej) => {
+    const id = ++seq; waiting.set(id, { res, rej });
+    window.ipc.postMessage(JSON.stringify({ id, cmd, ...data }));
+  });
+}
+window.__recv = (m) => {
+  if (m.event) return onEvent(m);
+  const w = waiting.get(m.id); if (!w) return; waiting.delete(m.id);
+  m.ok ? w.res(m.data) : w.rej(new Error(m.error || 'Erreur inconnue'));
+};
+function onEvent(m) {
+  if (m.event === 'refresh') load();
+  if (m.event === 'filters') { $('#bell').classList.remove('spin'); toast(m.message); load(); }
+  if (m.event === 'toast') toast(m.message);
+}
+const win = (a) => window.ipc.postMessage(JSON.stringify({ cmd: 'win', action: a }));
+
+// ---------- données ----------
+let S = { apps: [], filters: {} };
+const iconUrl = (a) => a.has_icon ? `/icon/${encodeURIComponent(a.id)}?v=${a.icon_v || 0}` : null;
+const thumbUrl = (a) => a.has_thumb ? `/thumb/${encodeURIComponent(a.id)}?v=${a.thumb_v || 0}` : null;
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+const fmt = (n) => (n || 0).toLocaleString('fr-FR');
+function ago(t) {
+  if (!t) return 'jamais';
+  const s = Date.now() / 1000 - t;
+  if (s < 60) return "à l'instant";
+  if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
+  const d = Math.floor(s / 86400); return d === 1 ? 'hier' : `il y a ${d} j`;
+}
+const blocked = (a) => (a.stats.blocked_requests || 0) + (a.stats.blocked_redirects || 0) + (a.stats.blocked_popups || 0);
+const hue = (str) => { let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const letterBg = (a) => { const h = hue(a.name); return `linear-gradient(140deg,hsl(${h} 70% 52%),hsl(${(h + 40) % 360} 65% 34%))`; };
+function letter(a, size, radius, cls = '') {
+  return `<span class="letter ${cls}" style="width:${size}px;height:${size}px;border-radius:${radius};font-size:${Math.round(size * .44)}px;background:${letterBg(a)}">${esc((a.name[0] || '?').toUpperCase())}</span>`;
+}
+// Vignette carrée (barre latérale, panneau droit) : capture de la page, sinon icône, sinon lettre.
+function square(a, size, radius, cls) {
+  const u = thumbUrl(a) || iconUrl(a);
+  return u ? `<img class="${cls}" src="${u}" alt="" style="width:${size}px;height:${size}px;border-radius:${radius}">` : letter(a, size, radius, cls);
+}
+function smallIcon(a, size, radius) {
+  const u = iconUrl(a);
+  return u ? `<img src="${u}" alt="" style="width:${size}px;height:${size}px;border-radius:${radius}">` : letter(a, size, radius);
+}
+
+// ---------- rendu ----------
+async function load() {
+  try { S = await call('state'); render(); } catch (e) { toast(e.message); }
+}
+const byRecent = () => [...S.apps].sort((a, b) => (b.stats.last_used || 0) - (a.stats.last_used || 0));
+
+function render() {
+  const apps = S.apps;
+  $('#sbApps').innerHTML = apps.length
+    ? apps.map(a => `<button class="li" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}">${smallIcon(a, 20, '5px')}<span class="nm"><b>${esc(a.name)}</b></span></button>`).join('')
+    : `<div class="empty">Aucune app pour l'instant</div>`;
+  const favs = apps.filter(a => a.favorite);
+  $('#sbFav').innerHTML = favs.length
+    ? favs.map(a => `<button class="li big" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}">${square(a, 32, '6px', 'ic')}<span class="nm"><b>${esc(a.name)}</b><small>App</small></span>${a.stats.blocked_popups ? `<span class="badge" title="Pop-ups bloquées">${a.stats.blocked_popups > 99 ? '99+' : a.stats.blocked_popups}</span>` : ''}</button>`).join('')
+    : `<div class="empty">Clique sur + pour en ajouter</div>`;
+
+  renderHero();
+  const rec = byRecent();
+  $('#resumeCnt').textContent = apps.length;
+  $('#resume').innerHTML = rec.map(card).join('') || `<div class="empty" style="padding:0">Tes apps apparaîtront ici.</div>`;
+  const opened = rec.filter(a => a.stats.last_used);
+  $('#recentCnt').textContent = opened.length;
+  $('#recent').innerHTML = opened.map(card).join('') || `<div class="empty" style="padding:0">Aucune app ouverte pour l'instant.</div>`;
+  $('#libCnt').textContent = apps.length;
+  $('#library').innerHTML = [...apps].sort((a, b) => a.name.localeCompare(b.name)).map(card).join('') || `<div class="empty" style="padding:0">Ta bibliothèque est vide.</div>`;
+  renderSearch(); renderRight();
+}
+
+function card(a) {
+  const t = thumbUrl(a), i = iconUrl(a);
+  const art = t
+    ? `<img class="art" src="${t}" alt="" loading="lazy">`
+    : `<div class="gen" style="background:${letterBg(a)}">${i ? `<img src="${i}" alt="">` : letter(a, 56, '20%')}</div>`;
+  const n = blocked(a);
+  return `<div class="card" tabindex="0" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}" aria-label="Ouvrir ${esc(a.name)}">
+    <div class="thumb">${art}<div class="shade"></div>
+      <div class="tl">${i ? `<img src="${i}" alt="">` : '<img src="/logo.svg" alt="">'}</div>
+      ${n ? `<div class="tr" title="${fmt(n)} éléments bloqués">${fmt(n)}<i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></i></div>` : ''}
+    </div>
+    <div class="meta"><b>${esc(a.name)}</b>
+      <button class="ib" data-open="${esc(a.id)}" aria-label="Ouvrir ${esc(a.name)}"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button>
+      <button class="ib" data-menu="${esc(a.id)}" aria-label="Plus d'options"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+    </div>
+    <small>Prête à lancer</small>
+  </div>`;
+}
+
+function renderHero() {
+  const hero = $('#hero');
+  const a = [...S.apps].sort((x, y) => (y.stats.opens || 0) - (x.stats.opens || 0) || (y.stats.last_used || 0) - (x.stats.last_used || 0))[0];
+  if (!a) {
+    hero.innerHTML = `<div class="tint" style="background:linear-gradient(110deg,#101a58 0%,#1d3a9e 50%,#0a8f7a 120%)"></div>
+      <div class="tl"><img src="/logo.svg" alt=""></div>
+      <div class="body"><h1>BoxStreamz</h1><div class="sub">Tes sites, en apps</div>
+        <span class="pill">Protection active</span>
+        <p>Installe n'importe quel site comme une app, sans pubs, redirections ni traqueurs.</p>
+        <div class="cta"><button class="btn" data-view="store">Ajouter une app</button><span>${esc(filtersLine())}</span></div></div>`;
+    return;
+  }
+  const t = thumbUrl(a), i = iconUrl(a);
+  const art = t ? `<img class="art" src="${t}" alt="">`
+    : `<div class="art" style="background:${letterBg(a)};display:grid;place-items:center;justify-content:end;padding-right:10%">${i ? `<img src="${i}" alt="" style="width:30%;border-radius:22%">` : ''}</div>`;
+  hero.innerHTML = `${art}<div class="tint"></div>
+    <div class="tl">${i ? `<img src="${i}" alt="">` : '<img src="/logo.svg" alt="">'}</div>
+    <div class="tr"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><i><img src="/logo.svg" alt="" style="width:16px;height:16px;object-fit:contain"></i></div>
+    <div class="body"><h1>${esc(a.name)}</h1><div class="sub">${esc(host(a.url))}</div>
+      <span class="pill">${fmt(blocked(a))} éléments bloqués</span>
+      <p>Ton app la plus ouverte. Pubs, redirections, pop-ups et traqueurs bloqués.</p>
+      <div class="cta"><button class="btn" data-open="${esc(a.id)}">Ouvrir</button><span>Dernière ouverture : ${ago(a.stats.last_used)}</span></div></div>`;
+}
+
+function renderSearch() {
+  const q = $('#q').value.trim().toLowerCase();
+  const r = S.apps.filter(a => !q || a.name.toLowerCase().includes(q) || a.url.toLowerCase().includes(q));
+  $('#results').innerHTML = r.map(card).join('') || `<div class="empty" style="padding:0">Aucun résultat.</div>`;
+}
+
+function filtersLine() {
+  const f = S.filters || {};
+  return f.last_update ? `Filtres à jour ${ago(f.last_update)}` : 'Filtres en préparation';
+}
+
+function renderRight() {
+  const q = $('#rq').value.trim().toLowerCase();
+  const list = S.apps.filter(a => !q || a.name.toLowerCase().includes(q));
+  const tot = S.apps.reduce((s, a) => s + blocked(a), 0);
+  $('#totBadge').textContent = tot > 999 ? Math.floor(tot / 1000) + 'k' : tot;
+  const row = (a) => {
+    const fresh = a.stats.last_used && (Date.now() / 1000 - a.stats.last_used) < 3600;
+    const tile = a.stats.blocked_redirects ? ['r', 'Redirections bloquées', '<path d="M4 12h12M12 6l6 6-6 6"/>']
+      : a.stats.blocked_popups ? ['b', 'Pop-ups bloquées', '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16"/>']
+      : ['t', 'Protégée', '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>'];
+    return `<button class="ri" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}">
+      <span class="av">${square(a, 32, '50%', '')}<i class="${fresh ? '' : 'off'}"></i></span>
+      <span class="nm"><b>${esc(a.name)}</b><small>${fmt(blocked(a))} bloqués · ${esc(host(a.url))}</small></span>
+      <span class="tile ${tile[0]}" title="${tile[1]}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${tile[2]}</svg></span></button>`;
+  };
+  const fav = list.filter(a => a.favorite), rest = list.filter(a => !a.favorite);
+  $('#rlist').innerHTML =
+    `<div class="rsh">Favoris <span class="cnt">${fav.length}</span></div>${fav.map(row).join('') || '<div class="empty">Aucun favori</div>'}
+     <div class="sep" style="margin:10px 0 0"></div>
+     <div class="rsh">Apps <span class="cnt">${rest.length}</span></div>${rest.map(row).join('') || '<div class="empty">Aucune autre app</div>'}`;
+  const f = S.filters || {};
+  $('#rfoot').innerHTML = `<b>${fmt(tot)}</b> éléments bloqués au total<br>${esc(filtersLine())} · ${f.lists_ok ?? 0}/${f.lists || 0} listes`;
+}
+
+// ---------- navigation entre vues ----------
+const hist = ['home']; let hi = 0;
+function show(v, push = true) {
+  if (!$('#v-' + v)) return;
+  $$('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  $$('.ni').forEach(e => e.classList.toggle('on', e.dataset.view === v));
+  $$('.tab').forEach(e => e.classList.toggle('on', e.dataset.view === v));
+  if (push && hist[hi] !== v) { hist.splice(hi + 1); hist.push(v); hi = hist.length - 1; }
+  $('#back').disabled = hi === 0; $('#fwd').disabled = hi >= hist.length - 1;
+  $('#scroll').scrollTop = 0;
+  if (v === 'search') setTimeout(() => $('#q').focus(), 50);
+  if (v === 'store' && !editing) setTimeout(() => form.url.focus(), 50);
+}
+$('#back').onclick = () => { if (hi > 0) show(hist[--hi], false); };
+$('#fwd').onclick = () => { if (hi < hist.length - 1) show(hist[++hi], false); };
+$('#sbToggle').onclick = () => $('#app').classList.toggle('nosb');
+
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+
+// ---------- menu contextuel ----------
+const menu = $('#menu');
+function openMenu(id, x, y) {
+  const a = S.apps.find(z => z.id === id); if (!a) return;
+  menu.innerHTML = `
+    <button role="menuitem" data-act="open">Ouvrir</button>
+    <button role="menuitem" data-act="fav">${a.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
+    <button role="menuitem" data-act="edit">Modifier</button>
+    <button role="menuitem" data-act="shortcut">Recréer les raccourcis</button>
+    <button role="menuitem" data-act="icon">Recharger l'icône</button>
+    <hr><button role="menuitem" data-act="del" class="del">Désinstaller</button>`;
+  menu.classList.add('on');
+  const r = menu.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px';
+  menu.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+  menu.onclick = async (e) => {
+    const act = e.target.closest('button')?.dataset.act; if (!act) return;
+    menu.classList.remove('on');
+    try {
+      if (act === 'open') launch(id);
+      if (act === 'fav') { await call('update', { app: { ...a, favorite: !a.favorite } }); load(); }
+      if (act === 'edit') startEdit(a);
+      if (act === 'shortcut') { await call('shortcut', { app_id: id }); toast('Raccourcis recréés'); }
+      if (act === 'icon') { toast("Recherche de l'icône…"); await call('icon', { app_id: id }); load(); }
+      if (act === 'del') confirmDelete(a);
+    } catch (err) { toast(err.message); }
+  };
+}
+document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.classList.remove('on'); });
+
+function confirmDelete(a) {
+  $('#modalBox').innerHTML = `<h3>Désinstaller ${esc(a.name)} ?</h3>
+    <div class="hint">Son raccourci, son icône, ses statistiques et ses données (cookies, connexions) seront supprimés. Le site lui-même n'est pas touché.</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" id="mNo">Garder</button><button class="btn danger" id="mYes">Désinstaller</button></div>`;
+  $('#modal').classList.add('on');
+  $('#mNo').focus();
+  $('#mNo').onclick = () => $('#modal').classList.remove('on');
+  $('#mYes').onclick = async () => {
+    $('#modal').classList.remove('on');
+    try { await call('remove', { app_id: a.id }); toast(`${a.name} désinstallée`); load(); } catch (e) { toast(e.message); }
+  };
+}
+
+async function launch(id) {
+  try { await call('launch', { app_id: id }); setTimeout(load, 1500); } catch (e) { toast(e.message); }
+}
+
+// ---------- clics, clavier, déplacement de la fenêtre ----------
+document.addEventListener('click', (e) => {
+  const w = e.target.closest('[data-win]'); if (w) { win(w.dataset.win); return; }
+  const v = e.target.closest('[data-view]'); if (v) { if (v.dataset.view === 'store') resetForm(); show(v.dataset.view); return; }
+  const m = e.target.closest('[data-menu]');
+  if (m) { e.stopPropagation(); const r = m.getBoundingClientRect(); openMenu(m.dataset.menu, r.left, r.bottom + 4); return; }
+  const o = e.target.closest('[data-open]'); if (o) launch(o.dataset.open);
+});
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.closest('input')) return;
+  e.preventDefault();
+  const c = e.target.closest('[data-ctx]'); if (c) openMenu(c.dataset.ctx, e.clientX, e.clientY);
+});
+document.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  const d = e.target.closest('[data-drag]');
+  if (d && e.target === d) { if (e.detail === 2) win('maximize'); else win('drag'); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { menu.classList.remove('on'); $('#modal').classList.remove('on'); }
+  if (e.key === 'Enter' && e.target.classList?.contains('card')) launch(e.target.dataset.open);
+  if (e.ctrlKey && e.key.toLowerCase() === 'n') { e.preventDefault(); resetForm(); show('store'); }
+  if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); show('search'); }
+});
+$('#q').oninput = renderSearch;
+$('#rq').oninput = renderRight;
+$('#openData').onclick = () => call('open_data');
+$('#bell').onclick = () => { $('#bell').classList.add('spin'); toast('Mise à jour des listes de filtres…'); call('update_filters').catch(e => toast(e.message)); };
+$('#rtabBlocked').onclick = () => toast(`${fmt(S.apps.reduce((s, a) => s + blocked(a), 0))} éléments bloqués sur toutes tes apps`);
+
+// ---------- formulaire ajout / modification ----------
+let editing = null;
+const form = $('#addForm');
+form.url.addEventListener('blur', () => {
+  if (!form.name.value.trim() && form.url.value.trim()) {
+    let h = host(/^https?:\/\//.test(form.url.value) ? form.url.value : 'https://' + form.url.value.trim());
+    h = h.split('.').slice(-2, -1)[0] || h;
+    form.name.value = h.charAt(0).toUpperCase() + h.slice(1);
+  }
+});
+function resetForm() {
+  editing = null; form.reset(); form.favorite.checked = true;
+  $('#formTitle').textContent = 'Installer un site comme app';
+  $('#formBtn span').textContent = 'Installer';
+  $('#formCancel').style.display = 'none'; $('#formErr').textContent = '';
+}
+function startEdit(a) {
+  editing = a;
+  form.url.value = a.url; form.name.value = a.name; form.domains.value = (a.extra_domains || []).join(', ');
+  form.desktop.checked = !!a.desktop_shortcut; form.favorite.checked = !!a.favorite;
+  $('#formTitle').textContent = `Modifier ${a.name}`;
+  $('#formBtn span').textContent = 'Enregistrer';
+  $('#formCancel').style.display = ''; $('#formErr').textContent = '';
+  show('store');
+}
+$('#formCancel').onclick = () => { resetForm(); show('library'); };
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  $('#formErr').textContent = '';
+  const app = {
+    ...(editing || {}),
+    url: form.url.value.trim(), name: form.name.value.trim(),
+    extra_domains: form.domains.value.split(/[,\s]+/).map(s => s.trim()).filter(Boolean),
+    desktop_shortcut: form.desktop.checked, favorite: form.favorite.checked,
+  };
+  $('#formBtn').disabled = true; $('#formBtn span').textContent = editing ? 'Enregistrement…' : 'Installation…';
+  try {
+    if (editing) { await call('update', { app }); toast('Modifications enregistrées'); }
+    else { const r = await call('add', { app }); toast(`${r.name} installée. Icône et raccourci en cours…`); }
+    resetForm(); await load(); show('home');
+  } catch (err) {
+    $('#formErr').textContent = err.message;
+    $('#formBtn span').textContent = editing ? 'Enregistrer' : 'Installer';
+  } finally { $('#formBtn').disabled = false; }
+};
+
+load();
+setInterval(() => { if (!document.hidden) load(); }, 8000);
+</script>
+</body>
+</html>

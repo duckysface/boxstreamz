@@ -1,0 +1,11 @@
+# Mémoire des agents (Kosmos)
+.agents/graph/events.jsonl
+.agents/delegation.log
+.agents/graph/graph.*.tmp
+.agents/graph/graph.json.bad-*
+.claude/settings.local.json
+
+# Compilation et installateur
+/target
+/dist
+

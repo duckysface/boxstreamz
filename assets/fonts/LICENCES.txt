@@ -1,0 +1,6 @@
+Polices intégrées dans BoxStreamz (servies localement, aucune requête vers Google Fonts) :
+
+- Inter : SIL Open Font License 1.1, (c) The Inter Project Authors, https://github.com/rsms/inter
+- Bebas Neue : SIL Open Font License 1.1, (c) Dharma Type, https://github.com/dharmatype/Bebas-Neue
+
+Texte de la licence : https://openfontlicense.org/open-font-license-official-text/

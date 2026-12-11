@@ -1,0 +1,221 @@
+{
+ "nodes": {
+  "file:.gitignore": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": ".gitignore",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:AGENTS.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": "AGENTS.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:build.rs": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "build.rs",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:Cargo.lock": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "Cargo.lock",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:Cargo.toml": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "Cargo.toml",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:CLAUDE.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": "CLAUDE.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:.agents/hooks.lock.json": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/hooks.lock.json",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "hook:.agents/hooks/delegation.py": {
+   "kind": "hook",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/hooks/delegation.py",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "hook:.agents/hooks/memory_hook.py": {
+   "kind": "hook",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/hooks/memory_hook.py",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "hook:.agents/hooks/patterns.py": {
+   "kind": "hook",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/hooks/patterns.py",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/changements.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/changements.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/decisions.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/decisions.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/etat.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/etat.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/GRAPHE.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/GRAPHE.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/journal.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/journal.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/MEMORY.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/MEMORY.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/problemes.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/problemes.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/PROTOCOLE.md": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/PROTOCOLE.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "memory_doc:.agents/memory/archives/.gitkeep": {
+   "kind": "memory_doc",
+   "created": "2026-12-11T20:22:27",
+   "path": ".agents/memory/archives/.gitkeep",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "config:.claude/settings.json": {
+   "kind": "config",
+   "created": "2026-12-11T20:22:27",
+   "path": ".claude/settings.json",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "agent:.claude/agents/kosmos-architecte.md": {
+   "kind": "agent",
+   "created": "2026-12-11T20:22:27",
+   "path": ".claude/agents/kosmos-architecte.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "agent:.claude/agents/kosmos-chercheur.md": {
+   "kind": "agent",
+   "created": "2026-12-11T20:22:27",
+   "path": ".claude/agents/kosmos-chercheur.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "agent:.claude/agents/kosmos-executant.md": {
+   "kind": "agent",
+   "created": "2026-12-11T20:22:27",
+   "path": ".claude/agents/kosmos-executant.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "agent:.claude/agents/kosmos-relecteur.md": {
+   "kind": "agent",
+   "created": "2026-12-11T20:22:27",
+   "path": ".claude/agents/kosmos-relecteur.md",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "hook:.codex/hooks.json": {
+   "kind": "hook",
+   "created": "2026-12-11T20:22:27",
+   "path": ".codex/hooks.json",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:.impeccable/hook.cache.json": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": ".impeccable/hook.cache.json",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:assets/builtin-filters.txt": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "assets/builtin-filters.txt",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:assets/inject.js": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "assets/inject.js",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:assets/logo.svg": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "assets/logo.svg",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:assets/store.html": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "assets/store.html",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:src/config.rs": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "src/config.rs",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:src/filters.rs": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "src/filters.rs",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:src/install.rs": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "src/install.rs",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:src/main.rs": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "src/main.rs",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:src/store.rs": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "src/store.rs",
+   "updated": "2026-12-11T20:22:27"
+  },
+  "file:src/webapp.rs": {
+   "kind": "file",
+   "created": "2026-12-11T20:22:27",
+   "path": "src/webapp.rs",
+   "updated": "2026-12-11T20:22:27"
+  }
+ },
+ "edges": []
+}
