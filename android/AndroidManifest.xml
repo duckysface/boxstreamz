@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BoxStreamz pour Android : le store et une app par site, chacune dans son propre processus
+     (donc son propre navigateur : cookies, connexions et stockage séparés). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.duckysface.boxstreamz"
+    android:versionCode="4"
+    android:versionName="0.1.3">
+
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:label="BoxStreamz"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@style/Bx"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true"
+        android:resizeableActivity="true">
+
+        <activity android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Partager un lien vers BoxStreamz = l'ajouter comme app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Ouvre une app depuis un raccourci de l'écran d'accueil, sans afficher le store -->
+        <activity android:name=".LaunchActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="" />
+
+        <!-- 8 emplacements : chaque app ouverte occupe un processus et une tâche à elle -->
+        <activity android:name=".Web0" android:process=":s0" android:taskAffinity="io.github.duckysface.boxstreamz.s0" android:launchMode="singleTask" android:autoRemoveFromRecents="true" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".Web1" android:process=":s1" android:taskAffinity="io.github.duckysface.boxstreamz.s1" android:launchMode="singleTask" android:autoRemoveFromRecents="true" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".Web2" android:process=":s2" android:taskAffinity="io.github.duckysface.boxstreamz.s2" android:launchMode="singleTask" android:autoRemoveFromRecents="true" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".Web3" android:process=":s3" android:taskAffinity="io.github.duckysface.boxstreamz.s3" android:launchMode="singleTask" android:autoRemoveFromRecents="true" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".Web4" android:process=":s4" android:taskAffinity="io.github.duckysface.boxstreamz.s4" android:launchMode="singleTask" android:autoRemoveFromRecents="true" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".Web5" android:process=":s5" android:taskAffinity="io.github.duckysface.boxstreamz.s5" android:launchMode="singleTask" android:autoRemoveFromRecents="true" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".Web6" android:process=":s6" android:taskAffinity="io.github.duckysface.boxstreamz.s6" android:launchMode="singleTask" android:autoRemoveFromRecents="true" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".Web7" android:process=":s7" android:taskAffinity="io.github.duckysface.boxstreamz.s7" android:launchMode="singleTask" android:autoRemoveFromRecents="true" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

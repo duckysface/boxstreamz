@@ -1,6 +1,6 @@
 [package]
 name = "boxstreamz"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 description = "BoxStreamz - lanceur d'apps web avec blocage des pubs, redirections et traqueurs"
 

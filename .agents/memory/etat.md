@@ -1,16 +1,16 @@
-# État courant — mis à jour le 2026-12-11 21:47
+# État courant — mis à jour le 2026-12-11 22:21
 
 ## Objectif global
 Dashboard web (connexion admin / utilisateur) + Site vitrine / landing page, Application desktop (.exe / .dmg), API backend — détecté par Kosmos, à confirmer
 
 ## Tâche en cours
-Étape 9 : fait : v0.1.2 — reprise à la dernière page, veille à la fermeture (instance unique par app, signaux Windows nommés), section Ouvertes + Fermer complètement, onglet Protection réparé, bordure de bannière retirée, store adaptatif (barre d'onglets en bas sous 860 px) résultat : session gardée et isolée testée (2 apps), veille/réveil/fermeture testés — statut : TERMINÉ
+Étape 9 : fait : app Android (APK), fermeture facile sur mobile (Retour x2, balayage des apps récentes), bouton pour rouvrir la barre latérale repliée, README refait résultat : 0.1.3 compilée et testée sur l'émulateur Android 16 — statut : TERMINÉ
 
 ## Fait récemment
 - Mémoire partagée `.agents/memory/`, graphe et hooks installés
 
 ## Prochaine étape exacte
-Version Android : attendre l'accord pour installer le SDK Android
+Retours de l'utilisateur sur la 0.1.3
 
 ## Action en cours au moment de l'arrêt (si applicable)
 - Commande / modification : aucune

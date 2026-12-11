@@ -21,3 +21,7 @@ Chaque entrée indique l'agent qui l'a écrite.
 ## 2026-12-11 21:47 — Session préproduction — claude-code — Étape 9 : Clôture
 - fait : v0.1.2 — reprise à la dernière page, veille à la fermeture (instance unique par app, signaux Windows nommés), section Ouvertes + Fermer complètement, onglet Protection réparé, bordure de bannière retirée, store adaptatif (barre d'onglets en bas sous 860 px)
 - résultat : session gardée et isolée testée (2 apps), veille/réveil/fermeture testés
+
+## 2026-12-11 22:21 — Session préproduction — claude-code — Étape 9 : Clôture
+- fait : app Android (APK), fermeture facile sur mobile (Retour x2, balayage des apps récentes), bouton pour rouvrir la barre latérale repliée, README refait
+- résultat : 0.1.3 compilée et testée sur l'émulateur Android 16

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BoxStreamz</title>
 <style>
 @font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin.woff2") format("woff2");
@@ -53,6 +54,12 @@ img{display:block}
 .app{display:grid;grid-template-columns:258px minmax(0,1fr) 262px;height:100vh;background:var(--bg)}
 .app.nosb{grid-template-columns:0 minmax(0,1fr) 262px}
 .app.nosb .side{visibility:hidden}
+/* barre latérale repliée : bouton pour la rouvrir et boutons de fenêtre dans la barre du haut */
+#sbOpen{display:none}
+.app.nosb #sbOpen{display:grid}
+body.win .app.nosb .top .wctl{display:flex;gap:2px;margin-left:4px}
+.wctl button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--tx-2)}
+.wctl button:hover{background:var(--fill);color:var(--tx)}
 
 /* ================= Barre latérale ================= */
 .side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
@@ -271,6 +278,8 @@ img{display:block}
 .toast{padding:10px 16px;border-radius:9px;background:#22233d;border:1px solid var(--line-2);box-shadow:0 10px 26px rgba(0,0,0,.4);animation:in .2s var(--ease)}
 .modal{position:fixed;inset:0;z-index:40;background:rgba(8,9,22,.6);display:none;place-items:center}
 .modal.on{display:grid}
+.modal{background:rgba(8,9,22,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal .form{background:#1e1f38;box-shadow:0 24px 60px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
 /* ================= Adaptatif : bureau, petite fenêtre, tablette, téléphone ================= */
 .wctl,.tabbar,.mtitle{display:none}
 .ni svg{width:15px;height:15px}
@@ -291,7 +300,7 @@ body.android .dots,body.android #sbToggle{display:none}
   .top{height:60px;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 16px 0}
   .mtitle{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;letter-spacing:-.02em}
   .mtitle img{width:22px;height:22px}
-  .seg{display:none}
+  .seg,.app.nosb #sbOpen{display:none}
   body.win .wctl{display:flex;gap:2px;margin-left:4px}
   .wctl button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--tx-2)}
   .wctl button:hover{background:var(--fill);color:var(--tx)}
@@ -308,7 +317,8 @@ body.android .dots,body.android #sbToggle{display:none}
   .hero .tl{position:static;margin-bottom:14px}
   .hero .body{position:static;right:auto}
   .hero .big{width:84px;right:18px;top:18px;transform:rotate(-4deg)}
-  .hero h1{font-size:32px;padding-right:96px}
+  .hero h1{font-size:32px;padding-right:96px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.05}
+  .row>.empty{white-space:nowrap}
   .hero p{font-size:14px;margin-bottom:18px}
   .sec{margin:26px 0 10px}
   .row{grid-auto-columns:96px;gap:14px}
@@ -372,6 +382,7 @@ body.android .dots,body.android #sbToggle{display:none}
   <main class="main">
     <div class="amb" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
     <div class="top" data-drag>
+      <button class="ib" id="sbOpen" aria-label="Afficher la barre latérale" title="Afficher la barre latérale"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
       <div class="mtitle" data-drag><img src="/logo.svg" alt="">BoxStreamz</div>
       <div class="seg" role="tablist">
         <button class="tab on" data-view="home" role="tab">Général</button>
@@ -699,7 +710,7 @@ function show(v, push = true) {
 }
 $('#back').onclick = () => { if (hi > 0) show(hist[--hi], false); };
 $('#fwd').onclick = () => { if (hi < hist.length - 1) show(hist[++hi], false); };
-$('#sbToggle').onclick = () => $('#app').classList.toggle('nosb');
+$('#sbToggle').onclick = $('#sbOpen').onclick = () => $('#app').classList.toggle('nosb');
 
 function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
