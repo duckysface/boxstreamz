@@ -6,7 +6,7 @@ Transforme n'importe quel site en **app Windows** avec sa propre fenêtre, son i
 
 ## Installer
 
-Télécharger `BoxStreamz-Setup-x.y.z.exe` dans les [Releases](https://github.com/duckysface/boxstreamz/releases), puis le lancer. Aucun droit administrateur n'est nécessaire : l'app s'installe dans `%LOCALAPPDATA%\Programs\BoxStreamz`. Pendant l'installation, toutes les listes de blocage sont téléchargées et compilées.
+Télécharger `BoxStreamz-Setup-x.y.z.exe` dans les [Releases](https://github.com/duckysface/boxstreamz/releases), puis le lancer. Aucun droit administrateur n'est nécessaire : l'app s'installe dans `%LOCALAPPDATA%\Programs\BoxStreamz`. Une petite fenêtre « Installation en cours… » s'affiche : l'app est copiée, les raccourcis (menu Démarrer et Bureau) sont créés, toutes les listes de blocage sont téléchargées, puis BoxStreamz s'ouvre. Désinstallation : Paramètres Windows > Applications > BoxStreamz.
 
 Prérequis : Windows 10 (1809+) ou 11, avec le runtime WebView2 (déjà présent sur Windows 11).
 
@@ -16,7 +16,7 @@ Prérequis : Windows 10 (1809+) ou 11, avec le runtime WebView2 (déjà présent
 2. **Store** (ou `Ctrl+N`) : coller un lien, donner un nom, puis **Installer**. L'icône du site est récupérée et un raccourci est créé dans le menu Démarrer (et sur le Bureau si coché).
 3. Ouvrir l'app depuis le store, le menu Démarrer ou le Bureau.
 
-Dans une app : `Alt+←` / `Alt+→` pour précédent et suivant, `Alt+Début` pour revenir à l'accueil du site, `F5` pour recharger, `F11` pour le plein écran. Le blocage est silencieux : rien ne s'affiche dans la page, les compteurs sont visibles dans le store. Pour une page externe légitime (par exemple une connexion via un autre domaine), ajoute ce domaine avec **Modifier** dans le store (clic droit sur l'app).
+Dans une app : `Alt+←` / `Alt+→` pour précédent et suivant, `Alt+Début` pour revenir à l'accueil du site, `F5` pour recharger, `F11` pour le plein écran. Le blocage est silencieux : rien ne s'affiche dans la page. Les liens bloqués (pubs, traqueurs, pop-ups, redirections) se consultent dans le store, onglet **Bloqués** (ou le bouclier d'une app). Pour une page externe légitime (par exemple une connexion via un autre domaine), ajoute ce domaine avec **Modifier** dans le store (clic droit sur l'app).
 
 ## Ce qui est bloqué
 
@@ -34,7 +34,7 @@ Les listes se mettent à jour automatiquement tous les 4 jours, ou à la demande
 
 ## Données
 
-Tout est dans `%APPDATA%\BoxStreamz` : `apps.json` (les apps), `filters/` (listes et moteur compilé), `profiles/` (un profil par app), `icons/`, `thumbs/` (captures pour les visuels du store), `stats/`.
+Tout est dans `%APPDATA%\BoxStreamz` : `apps.json` (les apps), `filters/` (listes et moteur compilé), `profiles/` (un profil par app), `icons/`, `stats/`, `blocked/` (les 400 derniers liens bloqués par app).
 
 ## Compiler
 
@@ -42,7 +42,7 @@ Tout est dans `%APPDATA%\BoxStreamz` : `apps.json` (les apps), `filters/` (liste
 cargo build --release
 ```
 
-Installateur (Inno Setup 6) :
+Installateur (`setup/`, en Rust ; il embarque l'exe de BoxStreamz) :
 
 ```powershell
 pwsh installer/build.ps1
@@ -50,8 +50,8 @@ pwsh installer/build.ps1
 
 L'exécutable et l'installateur sont écrits dans `dist/`.
 
-Ligne de commande : `boxstreamz.exe` ouvre le store, `boxstreamz.exe --app <id>` ouvre une app, `boxstreamz.exe --update-filters` met à jour les listes.
+Ligne de commande : `boxstreamz.exe` ouvre le store, `boxstreamz.exe --app <id>` ouvre une app, `boxstreamz.exe --update-filters` met à jour les listes, `boxstreamz.exe --uninstall` désinstalle tout.
 
 ## Licences
 
-Polices Inter et Bebas Neue sous SIL OFL 1.1 (`assets/fonts/LICENCES.txt`). Listes de filtres : chacune sous la licence de ses auteurs, téléchargée sur le poste de l'utilisateur (non redistribuée).
+Polices Inter et JetBrains Mono sous SIL OFL 1.1 (`assets/fonts/LICENCES.txt`). Listes de filtres : chacune sous la licence de ses auteurs, téléchargée sur le poste de l'utilisateur (non redistribuée).

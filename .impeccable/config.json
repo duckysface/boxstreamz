@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-11T19:40:45.212Z",
+        "reason": "user's pinned reference mockup uses an Inter-style grotesque and the user asked for the design to match it exactly"
+      }
+    ]
+  }
+}

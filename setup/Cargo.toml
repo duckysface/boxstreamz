@@ -1,0 +1,30 @@
+[package]
+name = "boxstreamz-setup"
+version = "0.1.1"
+edition = "2024"
+description = "Installateur de BoxStreamz"
+
+# Paquet séparé : il embarque l'exe de BoxStreamz déjà compilé (voir installer/build.ps1).
+[workspace]
+
+[dependencies]
+mslnk = "0.1"
+tao = "0.38"
+wry = "0.58"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_System_Com",
+    "Win32_Security",
+    "Win32_System_Registry",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true

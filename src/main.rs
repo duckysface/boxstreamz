@@ -3,6 +3,7 @@
 //   boxstreamz.exe              -> le store (liste des apps)
 //   boxstreamz.exe --app <id>   -> ouvre l'app <id> dans sa propre fenêtre
 //   boxstreamz.exe --update-filters
+//   boxstreamz.exe --uninstall      -> désinstallation complète (appelée par Windows)
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod config;
@@ -23,6 +24,10 @@ fn main() {
                     store::run()
                 }
             }
+        }
+        Some("--uninstall") => {
+            install::uninstall_all();
+            return;
         }
         Some("--update-filters") => {
             match filters::update() {

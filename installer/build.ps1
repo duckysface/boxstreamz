@@ -1,5 +1,5 @@
-# Compile BoxStreamz en release puis fabrique l'installateur dans dist/.
-#   pwsh installer/build.ps1
+# Compile BoxStreamz en release, puis l'installateur (setup/) qui l'embarque.
+#   pwsh installer/build.ps1      -> dist/BoxStreamz-Setup-<version>.exe
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -13,18 +13,19 @@ if ($LASTEXITCODE) { throw "cargo build a échoué" }
 
 New-Item -ItemType Directory -Force dist | Out-Null
 Copy-Item (Join-Path $env:CARGO_TARGET_DIR 'release\boxstreamz.exe') dist\boxstreamz.exe -Force
-$ico = Get-ChildItem (Join-Path $env:CARGO_TARGET_DIR 'release\build') -Recurse -Filter boxstreamz.ico |
+$out = Get-ChildItem (Join-Path $env:CARGO_TARGET_DIR 'release\build') -Directory -Filter 'boxstreamz-*' |
+  Where-Object { Test-Path (Join-Path $_.FullName 'out\logo_256.rgba') } |
   Sort-Object LastWriteTime -Descending | Select-Object -First 1
-Copy-Item $ico.FullName dist\boxstreamz.ico -Force
+if (-not $out) { throw "icône compilée introuvable" }
+Copy-Item (Join-Path $out.FullName 'out\boxstreamz.ico') dist\boxstreamz.ico -Force
+Copy-Item (Join-Path $out.FullName 'out\logo_256.rgba') dist\logo_256.rgba -Force
 
-$iscc = @(
-  (Get-Command iscc -ErrorAction SilentlyContinue).Source,
-  "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
-  "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-  "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
-) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $iscc) { throw "Inno Setup 6 introuvable (winget install JRSoftware.InnoSetup)" }
+$env:BOXSTREAMZ_EXE = (Resolve-Path dist\boxstreamz.exe).Path
+$env:BOXSTREAMZ_ICO = (Resolve-Path dist\boxstreamz.ico).Path
+$env:BOXSTREAMZ_RGBA = (Resolve-Path dist\logo_256.rgba).Path
+cargo build --release --manifest-path setup/Cargo.toml
+if ($LASTEXITCODE) { throw "compilation de l'installateur échouée" }
 
-& $iscc "/DAppVersion=$version" installer\boxstreamz.iss
-if ($LASTEXITCODE) { throw "ISCC a échoué" }
-Get-Item "dist\BoxStreamz-Setup-$version.exe"
+$setup = "dist\BoxStreamz-Setup-$version.exe"
+Copy-Item (Join-Path $env:CARGO_TARGET_DIR 'release\boxstreamz-setup.exe') $setup -Force
+Get-Item $setup

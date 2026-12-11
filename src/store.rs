@@ -30,8 +30,8 @@ const LOGO: &str = include_str!("../assets/logo.svg");
 const FONTS: &[(&str, &[u8])] = &[
     ("/fonts/inter-latin.woff2", include_bytes!("../assets/fonts/inter-latin.woff2")),
     ("/fonts/inter-latin-ext.woff2", include_bytes!("../assets/fonts/inter-latin-ext.woff2")),
-    ("/fonts/bebas-neue-400-latin.woff2", include_bytes!("../assets/fonts/bebas-neue-400-latin.woff2")),
-    ("/fonts/bebas-neue-400-latin-ext.woff2", include_bytes!("../assets/fonts/bebas-neue-400-latin-ext.woff2")),
+    ("/fonts/jetbrains-mono-latin.woff2", include_bytes!("../assets/fonts/jetbrains-mono-latin.woff2")),
+    ("/fonts/jetbrains-mono-latin-ext.woff2", include_bytes!("../assets/fonts/jetbrains-mono-latin-ext.woff2")),
 ];
 
 fn safe_id(id: &str) -> bool {
@@ -231,6 +231,28 @@ fn handle(cmd: &str, v: &Value, window: &Window, proxy: &EventLoopProxy<Ev>) -> 
                 return Err("Aucune icône trouvée sur ce site".into());
             }
             let _ = install::create_shortcuts(&app);
+            Ok(Value::Null)
+        }
+        // Liens bloqués de toutes les apps (ou d'une seule), du plus récent au plus ancien.
+        "blocked" => {
+            let mut all: Vec<Value> = Store::load()
+                .apps
+                .iter()
+                .filter(|a| id.is_empty() || a.id == id)
+                .flat_map(|a| {
+                    install::load_blocked(&a.id).into_iter().map(move |e| {
+                        serde_json::json!({ "app_id": a.id, "t": e.t, "kind": e.kind, "url": e.url })
+                    })
+                })
+                .collect();
+            all.sort_by_key(|e| std::cmp::Reverse(e["t"].as_u64().unwrap_or(0)));
+            all.truncate(600);
+            Ok(Value::Array(all))
+        }
+        "clear_blocked" => {
+            for a in Store::load().apps.iter().filter(|a| id.is_empty() || a.id == id) {
+                install::clear_blocked(&a.id);
+            }
             Ok(Value::Null)
         }
         "update_filters" => {

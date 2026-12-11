@@ -6,7 +6,7 @@
 //! - prévention de pistage stricte de WebView2 + en-têtes Sec-GPC / DNT,
 //! - profil isolé par app (cookies, connexions).
 use std::{
-    cell::{Cell, RefCell},
+    cell::RefCell,
     collections::HashSet,
     rc::Rc,
     time::{Duration, Instant},
@@ -20,11 +20,11 @@ use tao::{
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy},
     window::{Fullscreen, Icon, WindowBuilder},
 };
-use wry::{NewWindowResponse, WebContext, WebView, WebViewBuilder, WebViewExtWindows};
+use wry::{NewWindowResponse, ScrollBarStyle, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows};
 
 use crate::{
     config::{self, AppEntry, Store},
-    install::{self, Stats},
+    install::{self, BlockedEntry, Stats},
 };
 
 enum Ev {
@@ -108,8 +108,10 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
     let title_proxy = proxy.clone();
     let load_proxy = proxy.clone();
 
+    // Pas d'URL au départ : le site n'est chargé qu'une fois les filtres réseau en place.
     let webview = WebViewBuilder::new_with_web_context(&mut ctx)
-        .with_url(&app.url)
+        // Barres de défilement fines, visibles seulement pendant le défilement.
+        .with_scroll_bar_style(ScrollBarStyle::FluentOverlay)
         .with_background_color((11, 13, 30, 255))
         .with_initialization_script_for_main_only(INIT_JS, true)
         .with_navigation_handler(move |url| {
@@ -147,10 +149,12 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
         .with_devtools(cfg!(debug_assertions))
         .build(&window)?;
 
-    let blocked_requests = Rc::new(Cell::new(0u64));
-    if let Err(e) = unsafe { install_network_blocker(&webview, engine.clone(), allow.clone(), blocked_requests.clone(), proxy.clone()) } {
+    // Éléments bloqués pas encore écrits sur le disque (journal affiché dans le store).
+    let pending: Rc<RefCell<Vec<BlockedEntry>>> = Rc::new(RefCell::new(Vec::new()));
+    if let Err(e) = unsafe { install_network_blocker(&webview, engine.clone(), allow.clone(), pending.clone(), proxy.clone()) } {
         eprintln!("blocage réseau indisponible : {e:?}");
     }
+    webview.load_url(&app.url)?;
 
     // Exceptions cosmétiques de la page en cours.
     // (url de la page, exceptions, generichide) de la page en cours.
@@ -158,18 +162,14 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
     let base_title = app.name.clone();
     let app_id = app.id.clone();
     let mut last_save = Instant::now();
-    // Capture de la page pour les visuels du store : 4 s après chaque chargement, puis toutes les 3 min.
-    let mut capture_at: Option<Instant> = None;
-    let mut last_capture = Instant::now();
 
     event_loop.run(move |event, _, control_flow| {
-        let wake = Instant::now() + Duration::from_secs(20);
-        *control_flow = ControlFlow::WaitUntil(capture_at.map_or(wake, |t| t.min(wake)));
+        *control_flow = ControlFlow::WaitUntil(Instant::now() + Duration::from_secs(10));
         let _ = &ctx;
         match event {
             Event::NewEvents(StartCause::ResumeTimeReached { .. }) => {}
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
-                flush_stats(&stats, &blocked_requests, &app_id);
+                flush_stats(&stats, &pending, &app_id);
                 *control_flow = ControlFlow::Exit;
             }
             Event::UserEvent(Ev::Title(t)) => {
@@ -180,22 +180,14 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
                     format!("{t} — {base_title}")
                 });
             }
-            Event::UserEvent(Ev::Loaded) => {
-                capture_at = Some(Instant::now() + Duration::from_secs(4));
-            }
+            Event::UserEvent(Ev::Loaded) => {}
             Event::UserEvent(Ev::Fullscreen(on)) => {
                 window.set_fullscreen(on.then_some(Fullscreen::Borderless(None)));
             }
             Event::UserEvent(Ev::Blocked { kind, host, url }) => {
-                {
-                    let mut s = stats.borrow_mut();
-                    match kind {
-                        "popup" => s.blocked_popups += 1,
-                        _ => s.blocked_redirects += 1,
-                    }
-                }
-                // Blocage silencieux : rien n'apparaît dans la page, seuls les compteurs du store évoluent.
-                let _ = (host, url);
+                // Blocage silencieux : rien n'apparaît dans la page, le lien est noté pour le store.
+                let url = if url.is_empty() { host } else { url };
+                pending.borrow_mut().push(BlockedEntry { t: install::now(), kind: kind.to_string(), url });
             }
             Event::UserEvent(Ev::Ipc(msg)) => {
                 let Ok(v) = serde_json::from_str::<Value>(&msg) else { return };
@@ -270,68 +262,25 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
             }
             _ => {}
         }
-        if capture_at.is_some_and(|t| Instant::now() >= t) || last_capture.elapsed() > Duration::from_secs(180) {
-            capture_at = None;
-            last_capture = Instant::now();
-            if !window.is_minimized() {
-                unsafe { capture_thumb(&webview, &app_id) };
-            }
-        }
-        if last_save.elapsed() > Duration::from_secs(20) {
-            flush_stats(&stats, &blocked_requests, &app_id);
+        if last_save.elapsed() > Duration::from_secs(10) {
+            flush_stats(&stats, &pending, &app_id);
             last_save = Instant::now();
         }
     });
 }
 
-fn flush_stats(stats: &Rc<RefCell<Stats>>, counter: &Rc<Cell<u64>>, id: &str) {
+fn flush_stats(stats: &Rc<RefCell<Stats>>, pending: &Rc<RefCell<Vec<BlockedEntry>>>, id: &str) {
+    let new = std::mem::take(&mut *pending.borrow_mut());
     let mut s = stats.borrow_mut();
-    s.blocked_requests += counter.replace(0);
-    // Recharge ce qui a pu être écrit ailleurs ? Non : une seule fenêtre par app écrit ses stats.
-    s.save(id);
-}
-
-/// Enregistre une capture JPEG de la page (réduite à 960 px de large) pour le store.
-unsafe fn capture_thumb(webview: &WebView, id: &str) {
-    use webview2_com::{CapturePreviewCompletedHandler, Microsoft::Web::WebView2::Win32::*};
-    use windows::{
-        Win32::{
-            Storage::FileSystem::FILE_ATTRIBUTE_NORMAL,
-            System::Com::{STGM_CREATE, STGM_WRITE},
-            UI::Shell::SHCreateStreamOnFileEx,
-        },
-        core::HSTRING,
-    };
-    let dest = install::thumb_jpg(id);
-    let tmp = dest.with_extension("capture");
-    let stream = match unsafe {
-        SHCreateStreamOnFileEx(
-            &HSTRING::from(tmp.as_os_str()),
-            (STGM_CREATE | STGM_WRITE).0,
-            FILE_ATTRIBUTE_NORMAL.0,
-            true,
-            None,
-        )
-    } {
-        Ok(s) => s,
-        Err(_) => return,
-    };
-    let keep = stream.clone();
-    let handler = CapturePreviewCompletedHandler::create(Box::new(move |hr| {
-        drop(keep);
-        if hr.is_ok() {
-            std::thread::spawn(move || {
-                if let Ok(img) = std::fs::read(&tmp).map_err(|_| ()).and_then(|b| image::load_from_memory(&b).map_err(|_| ())) {
-                    let img = if img.width() > 960 { img.resize(960, 960 * img.height() / img.width().max(1), image::imageops::FilterType::Triangle) } else { img };
-                    if img.to_rgb8().save_with_format(&dest, image::ImageFormat::Jpeg).is_ok() {
-                        let _ = std::fs::remove_file(&tmp);
-                    }
-                }
-            });
+    for e in &new {
+        match e.kind.as_str() {
+            "popup" => s.blocked_popups += 1,
+            "redirect" => s.blocked_redirects += 1,
+            _ => s.blocked_requests += 1,
         }
-        Ok(())
-    }));
-    let _ = unsafe { webview.webview().CapturePreview(COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, &stream, &handler) };
+    }
+    s.save(id);
+    install::append_blocked(id, &new);
 }
 
 /// "data:<mime>;base64,<données>" -> (mime, octets).
@@ -407,7 +356,7 @@ unsafe fn install_network_blocker(
     webview: &WebView,
     engine: Rc<Engine>,
     allow: Rc<Allow>,
-    counter: Rc<Cell<u64>>,
+    pending: Rc<RefCell<Vec<BlockedEntry>>>,
     proxy: EventLoopProxy<Ev>,
 ) -> windows::core::Result<()> {
     use webview2_com::{
@@ -480,7 +429,7 @@ unsafe fn install_network_blocker(
                 let Ok(r) = AbRequest::new(&uri, src, kind, "get") else { return Ok(()) };
                 let res = engine.check_network_request(&r);
                 if res.should_block() {
-                    counter.set(counter.get() + 1);
+                    pending.borrow_mut().push(BlockedEntry { t: install::now(), kind: "request".into(), url: uri.clone() });
                     // Ressource neutre de remplacement (script vide, image 1x1…) : évite de casser la page.
                     if let Some((mime, body)) = res.redirect.as_deref().and_then(decode_data_url) {
                         let stream = SHCreateMemStream(Some(&body));

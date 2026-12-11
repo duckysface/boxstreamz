@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>BoxStreamz</title>
+<style>
+:root{
+  --bg:#f7f7f5; --tx:#17181c; --tx-2:#5d6070; --track:#e3e3df; --blue:#1550f5; --red:#c4313b;
+  font-family:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);user-select:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.bar{position:relative;z-index:2;height:52px;display:flex;align-items:center;padding:0 8px 0 24px}
+.bar .t{flex:1;align-self:stretch;display:flex;align-items:center;font-size:13px;color:#2b2d33}
+.wb{width:44px;height:36px;display:grid;place-items:center;border-radius:6px;color:#2b2d33}
+.wb:hover{background:rgba(0,0,0,.06)}
+.wb.x:hover{background:#e81123;color:#fff}
+
+main{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:20px 56px 0}
+h1{font-size:23px;font-weight:400;letter-spacing:-.01em;height:32px;text-align:center}
+.track{width:100%;height:5px;border-radius:5px;background:var(--track);margin-top:34px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:5px;background:var(--blue);transition:width .35s cubic-bezier(.22,1,.36,1)}
+.msg{height:20px;margin-top:12px;font-size:12.5px;color:var(--tx-2);text-align:center}
+.logo{width:58px;height:58px;margin-top:18px}
+.logo svg{display:block;width:100%;height:100%}
+.err .fill{background:var(--red)}
+.act{display:none;gap:10px;margin-top:14px}
+.err .act{display:flex}
+.btn{height:34px;padding:0 18px;border-radius:6px;background:var(--blue);color:#fff;font-weight:500;font-size:13px}
+.btn.ghost{background:#e9e9e5;color:var(--tx)}
+.err .logo{display:none}
+
+/* Halos pastel en bas de la fenêtre */
+.glow{position:absolute;inset:auto 0 0 0;height:150px;z-index:1;pointer-events:none;overflow:hidden}
+.glow i{position:absolute;bottom:-150px;width:340px;height:240px;border-radius:50%;filter:blur(46px)}
+.glow .g1{left:-40px;background:#cfe5fb;opacity:.9}
+.glow .g2{left:190px;background:#e3dafc;opacity:.85}
+.glow .g3{right:-30px;background:#fbdcea;opacity:.9}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar" data-drag>
+  <span class="t" data-drag>BoxStreamz {{VERSION}}</span>
+  <button class="wb" data-win="min" aria-label="Réduire"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M1 5.5h9" stroke="currentColor" stroke-width="1.1"/></svg></button>
+  <button class="wb x" data-win="close" aria-label="Fermer"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M1 1l9 9M10 1l-9 9" stroke="currentColor" stroke-width="1.1"/></svg></button>
+</div>
+<main id="m">
+  <h1 id="title">Installation en cours…</h1>
+  <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pb"><div class="fill" id="fill"></div></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="act"><button class="btn" data-act="retry">Réessayer</button><button class="btn ghost" data-win="close">Fermer</button></div>
+  <div class="logo">{{LOGO}}</div>
+</main>
+<div class="glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const send = (o) => window.ipc.postMessage(JSON.stringify(o));
+window.ui = {
+  progress(p, msg) {
+    document.body.classList.remove('err');
+    $('#fill').style.width = p + '%'; $('#pb').setAttribute('aria-valuenow', p);
+    if (msg !== undefined) $('#msg').textContent = msg;
+  },
+  title(t) { $('#title').textContent = t; },
+  fail(msg) { document.body.classList.add('err'); $('#title').textContent = "L'installation n'a pas abouti"; $('#msg').textContent = msg; },
+};
+document.addEventListener('click', (e) => {
+  const w = e.target.closest('[data-win]'); if (w) return send({ t: w.dataset.win });
+  const a = e.target.closest('[data-act]'); if (a) return send({ t: a.dataset.act });
+});
+document.addEventListener('mousedown', (e) => {
+  if (e.button === 0 && e.target.closest('[data-drag]') && !e.target.closest('button')) send({ t: 'drag' });
+});
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+send({ t: 'ready' });
+</script>
+</body>
+</html>

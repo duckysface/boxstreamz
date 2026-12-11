@@ -13,3 +13,7 @@ Chaque entrée indique l'agent qui l'a écrite.
 ## 2026-12-11 20:40 — Session préproduction — claude-code — Étape 9 : Clôture
 - fait : BoxStreamz 0.1.0 (Rust, tao + wry/WebView2, adblock-rust 19 listes + scriptlets Brave, blocage silencieux des pop-ups/about:blank/redirections, store calqué sur la maquette fournie, installateur Inno Setup)
 - résultat : dépôt privé duckysface/boxstreamz, release v0.1.0 avec BoxStreamz-Setup-0.1.0.exe
+
+## 2026-12-11 20:59 — Session préproduction — claude-code — Étape 9 : Clôture
+- fait : v0.1.1 — store façon Play Store (icônes seules, bouclier sans chiffres, page Liens bloqués avec journal par app), style inspiré de softriver.co (Inter serré, puces pilule, JetBrains Mono pour les données), plus de captures de page, barres de défilement overlay, installateur Rust façon Chrome (setup/) remplaçant Inno Setup, --uninstall
+- résultat : installateur testé sur le poste (installe, raccourcis, entrée Windows unique, lance l'app)

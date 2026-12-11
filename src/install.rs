@@ -226,13 +226,128 @@ pub fn create_store_shortcut() {
     }
 }
 
+/// Clé « Applications installées » de Windows (écrite par l'installateur).
+pub const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\BoxStreamz";
+
+/// `boxstreamz.exe --uninstall` : lancé par Windows (Paramètres > Applications).
+/// Retire raccourcis, apps installées, données et le programme lui-même.
+pub fn uninstall_all() {
+    use windows::{
+        Win32::{
+            System::Registry::{HKEY_CURRENT_USER, RegDeleteTreeW},
+            UI::WindowsAndMessaging::{IDYES, MB_ICONQUESTION, MB_YESNO, MessageBoxW},
+        },
+        core::{HSTRING, w},
+    };
+    let answer = unsafe {
+        MessageBoxW(
+            None,
+            w!("Désinstaller BoxStreamz ?\n\nToutes les apps installées avec BoxStreamz, leurs raccourcis et leurs données (cookies, connexions) seront supprimés."),
+            w!("BoxStreamz"),
+            MB_YESNO | MB_ICONQUESTION,
+        )
+    };
+    if answer != IDYES {
+        return;
+    }
+    let me = std::process::id();
+    let _ = std::process::Command::new("taskkill")
+        .args(["/f", "/im", "boxstreamz.exe", "/fi", &format!("PID ne {me}")])
+        .creation_flags_no_window()
+        .status();
+
+    for app in &config::Store::load().apps {
+        remove_shortcuts(app);
+    }
+    if let Some(d) = known_folder(&windows::Win32::UI::Shell::FOLDERID_Programs) {
+        let _ = fs::remove_dir_all(d.join("BoxStreamz"));
+    }
+    if let Some(d) = desktop_dir() {
+        let _ = fs::remove_file(d.join("BoxStreamz.lnk"));
+    }
+    unsafe {
+        let _ = RegDeleteTreeW(HKEY_CURRENT_USER, &HSTRING::from(UNINSTALL_KEY));
+        // Entrée laissée par l'ancien installateur (0.1.0, Inno Setup).
+        let _ = RegDeleteTreeW(
+            HKEY_CURRENT_USER,
+            &HSTRING::from(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C1B6F0E-3B5A-4C2E-9B7D-5E1A2F4C8D31}_is1"),
+        );
+    }
+    let _ = fs::remove_dir_all(config::root());
+
+    // Le programme ne peut pas s'effacer lui-même pendant qu'il tourne : un cmd détaché s'en charge
+    // juste après, seulement s'il est bien dans son dossier d'installation.
+    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(PathBuf::from)) {
+        let s = dir.to_string_lossy().to_lowercase();
+        if s.ends_with(r"\programs\boxstreamz") {
+            let _ = std::process::Command::new("cmd")
+                .args(["/c", &format!("timeout /t 2 /nobreak >nul & rd /s /q \"{}\"", dir.display())])
+                .creation_flags_no_window()
+                .spawn();
+        }
+    }
+}
+
+trait NoWindow {
+    fn creation_flags_no_window(&mut self) -> &mut Self;
+}
+impl NoWindow for std::process::Command {
+    fn creation_flags_no_window(&mut self) -> &mut Self {
+        use std::os::windows::process::CommandExt;
+        self.creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+    }
+}
+
 pub fn uninstall(app: &AppEntry) {
     remove_shortcuts(app);
     let _ = fs::remove_file(icon_png(&app.id));
     let _ = fs::remove_file(icon_ico(&app.id));
     let _ = fs::remove_file(stats_path(&app.id));
     let _ = fs::remove_file(thumb_jpg(&app.id));
+    let _ = fs::remove_file(blocked_path(&app.id));
     let _ = fs::remove_dir_all(config::sub("profiles").join(&app.id));
+}
+
+// ---------- Journal des liens bloqués ----------
+
+/// Un élément bloqué : `kind` = "request" (pub, traqueur), "popup" (nouvelle fenêtre ou onglet), "redirect".
+#[derive(Serialize, Deserialize, Clone)]
+pub struct BlockedEntry {
+    pub t: u64,
+    pub kind: String,
+    pub url: String,
+}
+
+/// Nombre maximal d'entrées gardées par app (les plus récentes).
+const BLOCKED_MAX: usize = 400;
+
+fn blocked_path(id: &str) -> PathBuf {
+    config::sub("blocked").join(format!("{id}.json"))
+}
+
+pub fn load_blocked(id: &str) -> Vec<BlockedEntry> {
+    fs::read_to_string(blocked_path(id))
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+pub fn append_blocked(id: &str, new: &[BlockedEntry]) {
+    if new.is_empty() {
+        return;
+    }
+    let mut all = load_blocked(id);
+    for e in new {
+        // Une même adresse bloquée en boucle n'occupe qu'une ligne (la plus récente).
+        all.retain(|x| !(x.kind == e.kind && x.url == e.url));
+        all.push(e.clone());
+    }
+    let skip = all.len().saturating_sub(BLOCKED_MAX);
+    let _ = fs::write(blocked_path(id), serde_json::to_string(&all[skip..]).unwrap_or_default());
+}
+
+pub fn clear_blocked(id: &str) {
+    let _ = fs::remove_file(blocked_path(id));
 }
 
 // ---------- Statistiques ----------

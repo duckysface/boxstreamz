@@ -8,9 +8,9 @@
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-ext.woff2") format("woff2");
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Bebas Neue";font-weight:400;font-display:swap;src:url("/fonts/bebas-neue-400-latin.woff2") format("woff2");
-  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
-@font-face{font-family:"Bebas Neue";font-weight:400;font-display:swap;src:url("/fonts/bebas-neue-400-latin-ext.woff2") format("woff2");
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:swap;src:url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:swap;src:url("/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
 
 :root{
@@ -30,13 +30,16 @@
   --red:#e5484d; --red-bg:#4a1d2a; --red-tx:#ff7b80;
   --green:#34c759;
   --teal:#03CEA4;
-  --r-win:10px; --r-hero:14px; --r-card:9px; --r-ctl:7px;
+  --ink:#0b0b14;           /* texte sur pastille claire (puce active) */
+  --r-win:10px; --r-hero:18px; --r-card:14px; --r-panel:16px; --r-ctl:8px; --r-pill:999px;
   --ease:cubic-bezier(.22,1,.36,1);
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
   font-family:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-size:13px;line-height:1.35;
-  -webkit-font-smoothing:antialiased;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-size:13px;line-height:1.35;letter-spacing:-.011em;
+  -webkit-font-smoothing:antialiased;user-select:none;font-feature-settings:"cv11","ss01"}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 ::selection{background:rgba(47,108,245,.45);color:#fff}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input{font:inherit;color:inherit;caret-color:var(--blue-hi)}
@@ -67,9 +70,6 @@ img{display:block}
 .acct .lg{width:22px;height:22px;border-radius:50%;background:#0f1024;display:grid;place-items:center}
 .acct .lg img{width:15px;height:15px}
 .acct b{flex:1;font-weight:500;font-size:13px}
-.me{display:flex;align-items:center;gap:3px;color:var(--tx-2)}
-.me i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(140deg,#03CEA4 0%,#06258F 100%);border:1.5px solid rgba(255,255,255,.18)}
 .nav{padding:0 10px;display:flex;flex-direction:column;gap:3px}
 .ni{display:flex;align-items:center;gap:11px;height:36px;padding:0 12px;border-radius:var(--r-ctl);color:var(--tx-2);
   border:1px solid transparent;transition:background .15s,color .15s}
@@ -94,12 +94,19 @@ img{display:block}
 .fav{flex:1}
 
 /* ================= Zone centrale ================= */
-.main{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.main{display:flex;flex-direction:column;min-width:0;overflow:hidden;position:relative;isolation:isolate}
+/* Lumière d'ambiance douce derrière le contenu (couleurs du logo) */
+.amb{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.amb i{position:absolute;border-radius:50%;filter:blur(110px)}
+.amb .a1{width:520px;height:420px;right:-160px;top:-180px;background:#03CEA4;opacity:.10}
+.amb .a2{width:620px;height:520px;left:-220px;top:120px;background:#2f4fd8;opacity:.13}
+.amb .a3{width:460px;height:400px;right:8%;bottom:-260px;background:#6a3fd1;opacity:.10}
 .top{height:76px;display:flex;align-items:center;gap:22px;padding:8px 52px 0;flex:none}
-.tab{color:var(--tx-2);font-weight:500;padding:6px 0;transition:color .15s}
+.seg{display:flex;gap:2px;padding:3px;border-radius:var(--r-pill);background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.tab{height:30px;padding:0 15px;border-radius:var(--r-pill);color:var(--tx-2);font-weight:500;transition:color .15s,background .15s}
 .tab:hover{color:var(--tx)}
-.tab.on{color:var(--tx)}
-.bell{width:30px;height:30px;border-radius:var(--r-ctl);display:grid;place-items:center;background:var(--fill);border:1px solid var(--line-2);color:var(--tx)}
+.tab.on{color:var(--tx);background:rgba(255,255,255,.085)}
+.bell{width:32px;height:32px;border-radius:var(--r-pill);display:grid;place-items:center;background:var(--fill);border:1px solid var(--line-2);color:var(--tx)}
 .bell:hover{background:#2a2b45}
 .bell.spin svg{animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -109,88 +116,119 @@ img{display:block}
 @keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* --- bannière --- */
-.hero{position:relative;aspect-ratio:16/8.8;max-height:440px;width:100%;border-radius:var(--r-hero);overflow:hidden;
-  border:1px solid rgba(255,255,255,.16);background:#2a4590;isolation:isolate}
-.hero .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;z-index:-2}
-.hero .tint{position:absolute;inset:0;z-index:-1;
-  background:
-    linear-gradient(90deg,rgba(18,30,88,.92) 0%,rgba(30,52,138,.72) 38%,rgba(52,88,180,.22) 66%,rgba(0,0,0,0) 85%),
-    linear-gradient(0deg,rgba(14,20,60,.55) 0%,rgba(14,20,60,0) 50%)}
-.hero .tl{position:absolute;left:18px;top:16px;width:26px;height:26px;display:grid;place-items:center}
-.hero .tl img{width:22px;height:22px;border-radius:5px;object-fit:cover}
-.hero .tr{position:absolute;right:16px;top:14px;display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.8)}
-.hero .tr i{width:26px;height:26px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.35);background:#0f1024;display:grid;place-items:center}
-.hero .tr i img{width:100%;height:100%;object-fit:cover}
+.hero{position:relative;height:clamp(260px,34vw,330px);width:100%;border-radius:var(--r-hero);overflow:hidden;
+  border:1px solid rgba(255,255,255,.14);isolation:isolate;
+  background:radial-gradient(120% 140% at 100% 0%,#0f8f86 0%,rgba(15,143,134,0) 55%),
+             radial-gradient(90% 120% at 0% 100%,#1b2f8f 0%,rgba(27,47,143,0) 60%),
+             linear-gradient(120deg,#13205e 0%,#1a3a9c 55%,#0d6f7c 100%)}
+.hero .big{position:absolute;right:7%;top:50%;transform:translateY(-50%) rotate(-4deg);width:min(30%,190px);aspect-ratio:1}
+.hero .big .ico{width:100%;height:100%;box-shadow:0 24px 48px rgba(4,8,40,.45)}
+.hero .tl{position:absolute;left:24px;top:20px;display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.8);font-size:12px;font-weight:500}
+.hero .tl img{width:20px;height:20px}
 .hero .body{position:absolute;left:28px;bottom:28px;right:44%;display:flex;flex-direction:column;align-items:flex-start}
-.hero h1{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:clamp(44px,5.4vw,68px);line-height:.88;letter-spacing:.01em;
-  text-transform:uppercase;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  text-shadow:0 2px 3px rgba(0,0,0,.35)}
-.hero .sub{font-size:8.5px;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.82);margin:3px 0 22px 2px;font-weight:600}
-.pill{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:4px;font-size:10.5px;font-weight:500;
-  background:var(--pill-bg);color:var(--pill-tx);margin-bottom:8px}
-.hero p{font-size:15px;font-weight:600;line-height:1.38;max-width:400px;margin-bottom:22px;color:#fff;text-wrap:balance}
+.hero h1{font-weight:650;font-size:clamp(34px,4vw,50px);line-height:1;letter-spacing:-.045em;
+  color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:.06em}
+.hero .sub{font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.78);margin:8px 0 16px 1px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:var(--r-pill);font-size:11.5px;font-weight:500;
+  background:rgba(3,206,164,.16);color:#7ff0d6;margin-bottom:10px}
+.hero p{font-size:15px;font-weight:600;line-height:1.4;letter-spacing:-.018em;max-width:380px;margin-bottom:22px;color:#fff;text-wrap:balance}
 .cta{display:flex;align-items:center;gap:16px}
-.btn{height:38px;padding:0 34px;border-radius:6px;background:var(--blue);color:#fff;font-weight:500;display:inline-flex;align-items:center;gap:8px;
-  transition:background .15s}
+.btn{height:40px;padding:0 26px;border-radius:var(--r-pill);background:var(--blue);color:#fff;font-weight:500;display:inline-flex;align-items:center;gap:8px;
+  transition:background .15s,transform .15s var(--ease)}
 .btn:hover{background:var(--blue-hi)}
+.btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.6;cursor:default}
 .btn.ghost{background:var(--fill);border:1px solid var(--line-2);padding:0 20px}
 .btn.ghost:hover{background:#2a2b45}
 .btn.danger{background:var(--red-bg);color:var(--red-tx);padding:0 20px}
-.cta span{color:#fff;font-size:13px}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.light:hover{background:#e9ecf6}
+.cta span{color:rgba(255,255,255,.86);font-size:13px}
+
+/* Icône d'app façon store mobile : tuile claire arrondie, icône du site au centre */
+.ico{display:grid;place-items:center;border-radius:23%;background:#f4f5fa;overflow:hidden;flex:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.ico img{width:72%;height:72%;object-fit:contain;border-radius:12%}
+.ico.letter{background:none}
+
+.view{container-type:inline-size}
+@container (max-width:640px){
+  .view .hero .body{right:34%}
+  .view .storegrid{grid-template-columns:minmax(0,1fr)}
+  .view .bl{grid-template-columns:28px 8px minmax(0,1fr) auto}
+  .view .bl .k{font-size:0;gap:0}
+}
 
 /* --- rangées de cartes --- */
-.sec{display:flex;align-items:center;gap:8px;margin:30px 0 14px}
-.sec h2{font-size:15px;font-weight:600}
-.cnt{min-width:20px;height:20px;padding:0 6px;border-radius:6px;display:grid;place-items:center;background:var(--fill);font-size:11px;color:var(--tx-2)}
+.sec{display:flex;align-items:center;gap:9px;margin:34px 0 12px}
+.sec h2{font-size:18px;font-weight:600;letter-spacing:-.028em}
+.cnt{min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill);display:grid;place-items:center;background:var(--fill);font-size:11px;color:var(--tx-2);
+  font-family:var(--mono);letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.chip{height:30px;padding:0 14px;border-radius:var(--r-pill);background:rgba(255,255,255,.035);border:1px solid var(--line);color:var(--tx-2);
+  transition:background .15s,color .15s}
+.chip:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+.chip.on{background:var(--tx);border-color:var(--tx);color:var(--ink)}
 .lnk{margin-left:auto;color:var(--blue-hi);font-weight:500;display:flex;align-items:center;gap:5px}
 .lnk:hover{color:#7aa3ff}
-.row{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 28px) / 2.6);gap:14px;overflow-x:auto;padding-bottom:4px;
-  -webkit-mask:linear-gradient(90deg,#000 86%,transparent);scrollbar-width:none}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:120px;gap:18px;overflow-x:auto;padding:2px 2px 6px;
+  -webkit-mask:linear-gradient(90deg,#000 90%,transparent);scrollbar-width:none}
 .row::-webkit-scrollbar{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px 14px}
-.card{min-width:0;cursor:pointer;outline-offset:3px}
-.thumb{position:relative;aspect-ratio:16/8.7;border-radius:var(--r-card);overflow:hidden;background:#1d1f3a;border:1px solid rgba(255,255,255,.08);isolation:isolate}
-.thumb .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;z-index:-2;transition:transform .35s var(--ease)}
-.thumb .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,12,35,.45) 0%,rgba(10,12,35,0) 40%)}
-.thumb .gen{position:absolute;inset:0;z-index:-2;display:grid;place-items:center}
-.thumb .gen img,.thumb .gen .letter{width:30%;aspect-ratio:1;border-radius:20%;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
-.thumb .tl{position:absolute;left:8px;top:8px;width:22px;height:22px;border-radius:5px;background:rgba(14,16,44,.78);display:grid;place-items:center}
-.thumb .tl img{width:14px;height:14px;border-radius:3px;object-fit:cover}
-.thumb .tr{position:absolute;right:8px;top:7px;display:flex;align-items:center;gap:6px;color:#fff;font-size:11px;font-weight:600;
-  text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.thumb .tr i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(3,206,164,.92);border:1.5px solid rgba(255,255,255,.7)}
-.card:hover .thumb .art{transform:scale(1.035)}
-.card:hover .thumb{border-color:rgba(255,255,255,.2)}
-.meta{display:flex;align-items:center;gap:4px;margin-top:9px;color:var(--tx-2)}
-.meta b{flex:1;font-weight:400;color:var(--tx-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta .ib{width:22px;height:22px}
-.card small{display:block;color:var(--tx-dim);font-size:12px;margin-top:3px}
-.letter{display:grid;place-items:center;font-weight:700;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:24px 18px}
+.card{min-width:0;cursor:pointer;outline-offset:4px;border-radius:12px;display:flex;flex-direction:column}
+.card .ico{width:100%;aspect-ratio:1;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.card:hover .ico{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.meta{display:flex;align-items:center;gap:2px;margin-top:10px;min-width:0}
+.meta b{flex:1;min-width:0;font-weight:500;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .ib{width:22px;height:22px;border-radius:var(--r-pill);margin-right:-4px}
+.card small{display:flex;align-items:center;gap:5px;color:var(--tx-3);font-size:12px;margin-top:2px;min-width:0}
+.card small span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shield{color:var(--teal);flex:none}
+.letter{display:grid;place-items:center;font-weight:700;color:#fff;letter-spacing:-.03em}
 
-/* --- formulaire --- */
-.form{max-width:560px;background:#1a1b31;border:1px solid var(--line-2);border-radius:var(--r-hero);padding:24px}
-.form h3{font-size:16px;font-weight:600;margin-bottom:6px}
+/* --- page Liens bloqués --- */
+.blist{border:1px solid var(--line);border-radius:var(--r-panel);background:rgba(255,255,255,.018);overflow:hidden}
+.bl{display:grid;grid-template-columns:28px 112px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 16px}
+.bl + .bl{border-top:1px solid var(--line)}
+.bl .ico{width:28px;height:28px;border-radius:8px}
+.bl .k{font-size:11.5px;font-weight:500;display:flex;align-items:center;gap:6px;color:var(--tx-2);white-space:nowrap}
+.bl .k i{width:6px;height:6px;border-radius:50%;flex:none}
+.bl code{font-family:var(--mono);font-size:11.5px;color:var(--tx);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:text}
+.bl time{color:var(--tx-3);font-size:11.5px;white-space:nowrap}
+.bhead{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.bhead .grow{flex:1}
+
+/* --- page Store : en-tête, formulaire, ce qui est bloqué --- */
+.ph{margin:4px 0 22px;max-width:640px}
+.ph h1{font-size:34px;font-weight:650;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
+.ph p{color:var(--tx-2);font-size:14px;line-height:1.55;margin-top:10px;max-width:58ch}
+.storegrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.form{background:rgba(255,255,255,.025);border:1px solid var(--line-2);border-radius:var(--r-hero);padding:24px}
+.form h3{font-size:16px;font-weight:600;margin-bottom:6px;letter-spacing:-.02em}
 .form .hint{color:var(--tx-2);margin-bottom:20px;line-height:1.55;max-width:62ch}
 .fld{display:block;margin-bottom:14px}
 .fld span{display:block;color:var(--tx-2);font-size:12px;margin-bottom:6px}
-.inp{width:100%;height:38px;padding:0 12px;border-radius:var(--r-ctl);background:#121326;border:1px solid var(--line-2);outline:none;user-select:text}
+.inp{width:100%;height:40px;padding:0 14px;border-radius:10px;background:#121326;border:1px solid var(--line-2);outline:none;user-select:text;
+  transition:border-color .15s}
 .inp::placeholder{color:#7a7d9c}
 .inp:focus{border-color:var(--blue-hi)}
 .chk{display:flex;align-items:center;gap:10px;margin:6px 0 10px;color:var(--tx-2);cursor:pointer;width:max-content}
 .chk input{width:16px;height:16px;accent-color:var(--blue)}
 .err{color:var(--red-tx);min-height:18px;margin:4px 0 8px}
-.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;max-width:560px}
-.feat div{border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--tx-2);font-size:12px;line-height:1.5}
-.feat b{display:block;color:var(--tx);margin-bottom:3px;font-weight:600}
+.feat{border:1px solid var(--line);border-radius:var(--r-hero);background:rgba(255,255,255,.018)}
+.feat > div{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:16px 18px;align-items:baseline}
+.feat > div + div{border-top:1px solid var(--line)}
+.feat .n{font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.06em;line-height:1;color:var(--tx)}
+.feat p{color:var(--tx-2);font-size:12.5px;line-height:1.5}
+.feat p b{display:block;color:var(--tx);font-weight:600;font-size:13px;margin-bottom:2px;letter-spacing:-.015em}
 
 /* ================= Panneau droit ================= */
 .right{border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .rtop{height:46px;display:flex;align-items:center;gap:18px;padding:0 12px 0 16px;flex:none}
-.rtab{color:var(--tx-2);font-weight:500;display:flex;align-items:center;gap:7px}
+.rtab{color:var(--tx-2);font-weight:500;display:flex;align-items:center;gap:6px}
+.rtab:hover{color:var(--tx)}
 .rtab.on{color:var(--tx)}
-.rtab .dotc{min-width:17px;height:17px;padding:0 4px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;
-  border:1.5px solid var(--red);color:var(--red-tx)}
+.rtab .shield{width:14px;height:14px}
 .rsearch{display:flex;gap:8px;padding:4px 12px 14px 16px;border-bottom:1px solid var(--line)}
 .sbox{flex:1;display:flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:var(--r-ctl);background:#121326;border:1px solid var(--line-2);color:var(--tx-2)}
 .sbox input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:12px;user-select:text}
@@ -247,8 +285,6 @@ img{display:block}
     <div class="acct" data-drag>
       <span class="lg"><img src="/logo.svg" alt=""></span>
       <b>BoxStreamz</b>
-      <span class="me" title="Protection active"><i><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></i>
-        <svg width="9" height="14" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l3-3 3 3M2 10l3 3 3-3"/></svg></span>
     </div>
     <nav class="nav">
       <button class="ni on" data-view="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 2.6a1 1 0 0 1 1.4 0l8.5 8A1 1 0 0 1 20.5 12H19v8a1 1 0 0 1-1 1h-4v-6h-4v6H6a1 1 0 0 1-1-1v-8H3.5a1 1 0 0 1-.7-1.7z"/></svg>Accueil</button>
@@ -266,18 +302,26 @@ img{display:block}
 
   <!-- ================= Zone centrale ================= -->
   <main class="main">
+    <div class="amb" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
     <div class="top" data-drag>
-      <button class="tab on" data-view="home">Général</button>
-      <button class="tab" data-view="recent">Récentes</button>
-      <button class="tab" data-view="store">Découvrir</button>
+      <div class="seg" role="tablist">
+        <button class="tab on" data-view="home" role="tab">Général</button>
+        <button class="tab" data-view="recent" role="tab">Récentes</button>
+        <button class="tab" data-view="store" role="tab">Découvrir</button>
+      </div>
       <div class="grow" data-drag></div>
       <button class="bell" id="bell" aria-label="Mettre à jour les listes de filtres" title="Mettre à jour les listes de filtres"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6 6 0 0 0-6 6v3.6L4.3 15A1 1 0 0 0 5.2 16.5h13.6a1 1 0 0 0 .9-1.5L18 11.6V8a6 6 0 0 0-6-6zm-2.6 16a2.7 2.7 0 0 0 5.2 0z"/></svg></button>
     </div>
     <div class="scroll" id="scroll">
       <section class="view on" id="v-home">
         <div class="hero" id="hero"></div>
-        <div class="sec"><h2>Reprendre mes apps</h2><span class="cnt" id="resumeCnt">0</span>
+                <div class="sec"><h2>Reprendre mes apps</h2><span class="cnt" id="resumeCnt">0</span>
           <button class="lnk" data-view="library">Tout voir <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <div class="chips" id="chips" role="group" aria-label="Trier">
+          <button class="chip on" data-sort="recent">Récentes</button>
+          <button class="chip" data-sort="fav">Favoris</button>
+                    <button class="chip" data-sort="az">De A à Z</button>
+        </div>
         <div class="row" id="resume"></div>
       </section>
       <section class="view" id="v-recent">
@@ -290,9 +334,12 @@ img{display:block}
         <div class="grid" id="results"></div>
       </section>
       <section class="view" id="v-store">
+        <header class="ph">
+          <h1 id="formTitle">Installer un site comme app</h1>
+          <p>Colle un lien : BoxStreamz en fait une app avec sa propre fenêtre et son icône dans le menu Démarrer. Pubs, redirections, pop-ups et traqueurs sont bloqués sans rien afficher : les liens bloqués restent consultables dans « Bloqués ».</p>
+        </header>
+        <div class="storegrid">
         <form class="form" id="addForm" autocomplete="off">
-          <h3 id="formTitle">Installer un site comme app</h3>
-          <div class="hint">Colle un lien : BoxStreamz en fait une app avec sa propre fenêtre et son icône dans le menu Démarrer. Pubs, redirections, pop-ups et traqueurs sont bloqués.</div>
           <label class="fld"><span>Lien du site</span><input class="inp" name="url" placeholder="https://exemple.com" required></label>
           <label class="fld"><span>Nom de l'app</span><input class="inp" name="name" placeholder="Rempli automatiquement"></label>
           <label class="fld"><span>Domaines autorisés en plus (facultatif, séparés par des virgules)</span><input class="inp" name="domains" placeholder="accounts.google.com, cdn.exemple.net"></label>
@@ -305,10 +352,27 @@ img{display:block}
           </div>
         </form>
         <div class="feat">
-          <div><b>Pubs et traqueurs</b>EasyList, EasyPrivacy, uBlock (filtres, vie privée, malveillants) et Peter Lowe.</div>
-          <div><b>Redirections</b>La fenêtre reste sur le site. Pages externes, pop-ups et about:blank sont bloqués.</div>
-          <div><b>Profil isolé</b>Chaque app garde ses propres cookies et connexions.</div>
+          <div><span class="n" id="featLists">19</span><p><b>Listes de blocage</b>EasyList, uBlock Origin, Brave, AdGuard (pop-ups, français), Liste FR, URLhaus et cookies.</p></div>
+          <div><span class="n">1</span><p><b>Fenêtre, un seul onglet</b>Pop-ups, about:blank, nouveaux onglets et faux clics sont refusés.</p></div>
+          <div><span class="n">0</span><p><b>Redirection externe</b>La fenêtre reste sur le site, sauf les domaines que tu autorises.</p></div>
+          <div><span class="n">1</span><p><b>Profil par app</b>Chaque app garde ses propres cookies et connexions.</p></div>
         </div>
+        </div>
+      </section>
+      <section class="view" id="v-blocked">
+        <div class="sec" style="margin-top:0"><h2>Liens bloqués</h2><span class="cnt" id="blCnt">0</span></div>
+        <div class="bhead">
+          <div class="chips" id="blChips" role="group" aria-label="Type" style="margin:0">
+            <button class="chip on" data-kind="">Tout</button>
+            <button class="chip" data-kind="request">Pubs et traqueurs</button>
+            <button class="chip" data-kind="popup">Pop-ups et onglets</button>
+            <button class="chip" data-kind="redirect">Redirections</button>
+          </div>
+          <span class="grow"></span>
+          <button class="chip" id="blApp" style="display:none"></button>
+          <button class="btn ghost" id="blClear" style="height:30px;padding:0 14px">Effacer</button>
+        </div>
+        <div class="blist" id="blist"></div>
       </section>
       <section class="view" id="v-library">
         <div class="sec" style="margin-top:0"><h2>Bibliothèque</h2><span class="cnt" id="libCnt">0</span>
@@ -322,13 +386,13 @@ img{display:block}
   <aside class="right">
     <div class="rtop" data-drag>
       <button class="rtab on">Protection</button>
-      <button class="rtab" id="rtabBlocked">Bloqués <span class="dotc" id="totBadge">0</span></button>
+      <button class="rtab" data-view="blocked" title="Voir les liens bloqués"><svg class="shield" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l8 3v6.2c0 4.9-3.4 8.9-8 9.8-4.6-.9-8-4.9-8-9.8V5.5z"/><path d="M8.5 12l2.4 2.4 4.6-4.8" fill="none" stroke="#16172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Bloqués</button>
       <div class="grow" data-drag></div>
       <button class="ib" id="openData" aria-label="Ouvrir le dossier des données" title="Ouvrir le dossier des données"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></button>
     </div>
     <div class="rsearch">
       <div class="sbox"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="rq" placeholder="Rechercher une app" aria-label="Filtrer les apps"></div>
-      <button class="sq" data-view="store" aria-label="Ajouter une app"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="8" r="4"/><path d="M2.5 20a7.5 7.5 0 0 1 12-6v6zM19 13v3h3v2h-3v3h-2v-3h-3v-2h3v-3z"/></svg></button>
+      <button class="sq" data-view="store" aria-label="Ajouter une app" title="Ajouter une app"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
     <div class="rlist" id="rlist"></div>
     <div class="rfoot" id="rfoot"></div>
@@ -384,15 +448,14 @@ const letterBg = (a) => { const h = hue(a.name); return `linear-gradient(140deg,
 function letter(a, size, radius, cls = '') {
   return `<span class="letter ${cls}" style="width:${size}px;height:${size}px;border-radius:${radius};font-size:${Math.round(size * .44)}px;background:${letterBg(a)}">${esc((a.name[0] || '?').toUpperCase())}</span>`;
 }
-// Vignette carrée (barre latérale, panneau droit) : capture de la page, sinon icône, sinon lettre.
-function square(a, size, radius, cls) {
-  const u = thumbUrl(a) || iconUrl(a);
-  return u ? `<img class="${cls}" src="${u}" alt="" style="width:${size}px;height:${size}px;border-radius:${radius}">` : letter(a, size, radius, cls);
+// Icône d'app : tuile claire avec l'icône du site, sinon tuile colorée avec l'initiale.
+function appIcon(a, size, cls = '') {
+  const u = iconUrl(a), st = size ? `width:${size}px;height:${size}px;` : '';
+  return u
+    ? `<span class="ico ${cls}" style="${st}"><img src="${u}" alt="" loading="lazy"></span>`
+    : `<span class="ico letter ${cls}" style="${st}background:${letterBg(a)};font-size:${size ? Math.round(size * .42) + 'px' : '2.6em'}">${esc((a.name[0] || '?').toUpperCase())}</span>`;
 }
-function smallIcon(a, size, radius) {
-  const u = iconUrl(a);
-  return u ? `<img src="${u}" alt="" style="width:${size}px;height:${size}px;border-radius:${radius}">` : letter(a, size, radius);
-}
+const SHIELD = '<svg class="shield" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l8 3v6.2c0 4.9-3.4 8.9-8 9.8-4.6-.9-8-4.9-8-9.8V5.5z"/></svg>';
 
 // ---------- rendu ----------
 async function load() {
@@ -403,17 +466,15 @@ const byRecent = () => [...S.apps].sort((a, b) => (b.stats.last_used || 0) - (a.
 function render() {
   const apps = S.apps;
   $('#sbApps').innerHTML = apps.length
-    ? apps.map(a => `<button class="li" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}">${smallIcon(a, 20, '5px')}<span class="nm"><b>${esc(a.name)}</b></span></button>`).join('')
+    ? apps.map(a => `<button class="li" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}">${appIcon(a, 22)}<span class="nm"><b>${esc(a.name)}</b></span></button>`).join('')
     : `<div class="empty">Aucune app pour l'instant</div>`;
   const favs = apps.filter(a => a.favorite);
   $('#sbFav').innerHTML = favs.length
-    ? favs.map(a => `<button class="li big" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}">${square(a, 32, '6px', 'ic')}<span class="nm"><b>${esc(a.name)}</b><small>App</small></span>${a.stats.blocked_popups ? `<span class="badge" title="Pop-ups bloquées">${a.stats.blocked_popups > 99 ? '99+' : a.stats.blocked_popups}</span>` : ''}</button>`).join('')
+    ? favs.map(a => `<button class="li big" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}">${appIcon(a, 32)}<span class="nm"><b>${esc(a.name)}</b><small>${esc(host(a.url))}</small></span></button>`).join('')
     : `<div class="empty">Clique sur + pour en ajouter</div>`;
 
-  renderHero();
+  renderHero(); renderResume();
   const rec = byRecent();
-  $('#resumeCnt').textContent = apps.length;
-  $('#resume').innerHTML = rec.map(card).join('') || `<div class="empty" style="padding:0">Tes apps apparaîtront ici.</div>`;
   const opened = rec.filter(a => a.stats.last_used);
   $('#recentCnt').textContent = opened.length;
   $('#recent').innerHTML = opened.map(card).join('') || `<div class="empty" style="padding:0">Aucune app ouverte pour l'instant.</div>`;
@@ -423,47 +484,49 @@ function render() {
 }
 
 function card(a) {
-  const t = thumbUrl(a), i = iconUrl(a);
-  const art = t
-    ? `<img class="art" src="${t}" alt="" loading="lazy">`
-    : `<div class="gen" style="background:${letterBg(a)}">${i ? `<img src="${i}" alt="">` : letter(a, 56, '20%')}</div>`;
-  const n = blocked(a);
   return `<div class="card" tabindex="0" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}" aria-label="Ouvrir ${esc(a.name)}">
-    <div class="thumb">${art}<div class="shade"></div>
-      <div class="tl">${i ? `<img src="${i}" alt="">` : '<img src="/logo.svg" alt="">'}</div>
-      ${n ? `<div class="tr" title="${fmt(n)} éléments bloqués">${fmt(n)}<i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></i></div>` : ''}
-    </div>
+    ${appIcon(a, 0)}
     <div class="meta"><b>${esc(a.name)}</b>
-      <button class="ib" data-open="${esc(a.id)}" aria-label="Ouvrir ${esc(a.name)}"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></button>
       <button class="ib" data-menu="${esc(a.id)}" aria-label="Plus d'options"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
     </div>
-    <small>Prête à lancer</small>
+    <small title="Protégée">${SHIELD}<span>${esc(host(a.url))}</span></small>
   </div>`;
 }
 
 function renderHero() {
   const hero = $('#hero');
   const a = [...S.apps].sort((x, y) => (y.stats.opens || 0) - (x.stats.opens || 0) || (y.stats.last_used || 0) - (x.stats.last_used || 0))[0];
+  const top = `<div class="tl"><img src="/logo.svg" alt="">BoxStreamz</div>`;
   if (!a) {
-    hero.innerHTML = `<div class="tint" style="background:linear-gradient(110deg,#101a58 0%,#1d3a9e 50%,#0a8f7a 120%)"></div>
-      <div class="tl"><img src="/logo.svg" alt=""></div>
-      <div class="body"><h1>BoxStreamz</h1><div class="sub">Tes sites, en apps</div>
-        <span class="pill">Protection active</span>
+    hero.innerHTML = `${top}<div class="big"><span class="ico" style="background:#0d1550"><img src="/logo.svg" alt="" style="width:64%;height:64%"></span></div>
+      <div class="body"><h1>Tes sites, en apps</h1><div class="sub">une fenêtre, un onglet, zéro pub</div>
         <p>Installe n'importe quel site comme une app, sans pubs, redirections ni traqueurs.</p>
-        <div class="cta"><button class="btn" data-view="store">Ajouter une app</button><span>${esc(filtersLine())}</span></div></div>`;
+        <div class="cta"><button class="btn light" data-view="store">Ajouter une app</button></div></div>`;
     return;
   }
-  const t = thumbUrl(a), i = iconUrl(a);
-  const art = t ? `<img class="art" src="${t}" alt="">`
-    : `<div class="art" style="background:${letterBg(a)};display:grid;place-items:center;justify-content:end;padding-right:10%">${i ? `<img src="${i}" alt="" style="width:30%;border-radius:22%">` : ''}</div>`;
-  hero.innerHTML = `${art}<div class="tint"></div>
-    <div class="tl">${i ? `<img src="${i}" alt="">` : '<img src="/logo.svg" alt="">'}</div>
-    <div class="tr"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><i><img src="/logo.svg" alt="" style="width:16px;height:16px;object-fit:contain"></i></div>
+  hero.innerHTML = `${top}<div class="big">${appIcon(a, 0)}</div>
     <div class="body"><h1>${esc(a.name)}</h1><div class="sub">${esc(host(a.url))}</div>
-      <span class="pill">${fmt(blocked(a))} éléments bloqués</span>
+      <span class="pill">${SHIELD}Protégée</span>
       <p>Ton app la plus ouverte. Pubs, redirections, pop-ups et traqueurs bloqués.</p>
-      <div class="cta"><button class="btn" data-open="${esc(a.id)}">Ouvrir</button><span>Dernière ouverture : ${ago(a.stats.last_used)}</span></div></div>`;
+      <div class="cta"><button class="btn light" data-open="${esc(a.id)}">Ouvrir</button><span>Dernière ouverture : ${ago(a.stats.last_used)}</span></div></div>`;
 }
+
+// Rangée « Reprendre mes apps » selon la puce choisie.
+let sortBy = 'recent';
+function renderResume() {
+  let list = byRecent();
+  if (sortBy === 'fav') list = list.filter(a => a.favorite);
+  if (sortBy === 'az') list = [...S.apps].sort((a, b) => a.name.localeCompare(b.name));
+  $('#resumeCnt').textContent = list.length;
+  $('#resume').innerHTML = list.map(card).join('')
+    || `<div class="empty" style="padding:0">${S.apps.length ? 'Aucune app dans ce filtre.' : 'Tes apps apparaîtront ici.'}</div>`;
+}
+$('#chips').addEventListener('click', (e) => {
+  const c = e.target.closest('[data-sort]'); if (!c) return;
+  sortBy = c.dataset.sort;
+  $$('.chip').forEach(x => x.classList.toggle('on', x === c));
+  renderResume();
+});
 
 function renderSearch() {
   const q = $('#q').value.trim().toLowerCase();
@@ -479,17 +542,12 @@ function filtersLine() {
 function renderRight() {
   const q = $('#rq').value.trim().toLowerCase();
   const list = S.apps.filter(a => !q || a.name.toLowerCase().includes(q));
-  const tot = S.apps.reduce((s, a) => s + blocked(a), 0);
-  $('#totBadge').textContent = tot > 999 ? Math.floor(tot / 1000) + 'k' : tot;
   const row = (a) => {
     const fresh = a.stats.last_used && (Date.now() / 1000 - a.stats.last_used) < 3600;
-    const tile = a.stats.blocked_redirects ? ['r', 'Redirections bloquées', '<path d="M4 12h12M12 6l6 6-6 6"/>']
-      : a.stats.blocked_popups ? ['b', 'Pop-ups bloquées', '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16"/>']
-      : ['t', 'Protégée', '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>'];
     return `<button class="ri" data-open="${esc(a.id)}" data-ctx="${esc(a.id)}">
-      <span class="av">${square(a, 32, '50%', '')}<i class="${fresh ? '' : 'off'}"></i></span>
-      <span class="nm"><b>${esc(a.name)}</b><small>${fmt(blocked(a))} bloqués · ${esc(host(a.url))}</small></span>
-      <span class="tile ${tile[0]}" title="${tile[1]}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${tile[2]}</svg></span></button>`;
+      <span class="av">${appIcon(a, 32)}<i class="${fresh ? '' : 'off'}"></i></span>
+      <span class="nm"><b>${esc(a.name)}</b><small>${fresh ? 'Ouverte récemment' : esc(host(a.url))}</small></span>
+      <span class="tile t" title="Voir les liens bloqués" data-blocked="${esc(a.id)}">${SHIELD}</span></button>`;
   };
   const fav = list.filter(a => a.favorite), rest = list.filter(a => !a.favorite);
   $('#rlist').innerHTML =
@@ -497,8 +555,38 @@ function renderRight() {
      <div class="sep" style="margin:10px 0 0"></div>
      <div class="rsh">Apps <span class="cnt">${rest.length}</span></div>${rest.map(row).join('') || '<div class="empty">Aucune autre app</div>'}`;
   const f = S.filters || {};
-  $('#rfoot').innerHTML = `<b>${fmt(tot)}</b> éléments bloqués au total<br>${esc(filtersLine())} · ${f.lists_ok ?? 0}/${f.lists || 0} listes`;
+  $('#rfoot').innerHTML = `<b>Protection active</b><br>${esc(filtersLine())} · ${f.lists_ok ?? 0}/${f.lists || 0} listes`;
 }
+
+// ---------- liens bloqués ----------
+let blKind = '', blApp = '';
+const KIND = { request: ['Pub ou traqueur', 'var(--teal)'], popup: ['Pop-up ou onglet', '#8fb0ff'], redirect: ['Redirection', 'var(--red-tx)'] };
+async function loadBlocked() {
+  let items = [];
+  try { items = await call('blocked', { app_id: blApp }); } catch (e) { toast(e.message); }
+  const shown = (items || []).filter(e => !blKind || e.kind === blKind);
+  $('#blCnt').textContent = shown.length;
+  const app = S.apps.find(a => a.id === blApp);
+  $('#blApp').style.display = app ? '' : 'none';
+  if (app) $('#blApp').innerHTML = `${esc(app.name)} <span aria-hidden="true">×</span>`;
+  $('#blist').innerHTML = shown.map(e => {
+    const a = S.apps.find(x => x.id === e.app_id) || { name: '?', id: '', has_icon: false };
+    const k = KIND[e.kind] || KIND.request;
+    return `<div class="bl">${appIcon(a, 28)}<span class="k" title="${k[0]}"><i style="background:${k[1]}"></i>${k[0]}</span>
+      <code title="${esc(e.url)}">${esc(e.url)}</code><time>${ago(e.t)}</time></div>`;
+  }).join('') || `<div class="empty" style="padding:18px 16px">Rien de bloqué pour l'instant.</div>`;
+}
+function showBlocked(appId = '') { blApp = appId; show('blocked'); }
+$('#blChips').addEventListener('click', (e) => {
+  const c = e.target.closest('[data-kind]'); if (!c) return;
+  blKind = c.dataset.kind;
+  $$('#blChips .chip').forEach(x => x.classList.toggle('on', x === c));
+  loadBlocked();
+});
+$('#blApp').onclick = () => { blApp = ''; loadBlocked(); };
+$('#blClear').onclick = async () => {
+  try { await call('clear_blocked', { app_id: blApp }); loadBlocked(); toast('Journal effacé'); } catch (e) { toast(e.message); }
+};
 
 // ---------- navigation entre vues ----------
 const hist = ['home']; let hi = 0;
@@ -511,6 +599,8 @@ function show(v, push = true) {
   $('#back').disabled = hi === 0; $('#fwd').disabled = hi >= hist.length - 1;
   $('#scroll').scrollTop = 0;
   if (v === 'search') setTimeout(() => $('#q').focus(), 50);
+  if (v === 'blocked') loadBlocked();
+  $$('.rtab').forEach(e => e.classList.toggle('on', v === 'blocked' ? e.dataset.view === 'blocked' : !e.dataset.view));
   if (v === 'store' && !editing) setTimeout(() => form.url.focus(), 50);
 }
 $('#back').onclick = () => { if (hi > 0) show(hist[--hi], false); };
@@ -529,6 +619,7 @@ function openMenu(id, x, y) {
   menu.innerHTML = `
     <button role="menuitem" data-act="open">Ouvrir</button>
     <button role="menuitem" data-act="fav">${a.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
+    <button role="menuitem" data-act="blocked">Liens bloqués</button>
     <button role="menuitem" data-act="edit">Modifier</button>
     <button role="menuitem" data-act="shortcut">Recréer les raccourcis</button>
     <button role="menuitem" data-act="icon">Recharger l'icône</button>
@@ -543,6 +634,7 @@ function openMenu(id, x, y) {
     try {
       if (act === 'open') launch(id);
       if (act === 'fav') { await call('update', { app: { ...a, favorite: !a.favorite } }); load(); }
+      if (act === 'blocked') showBlocked(id);
       if (act === 'edit') startEdit(a);
       if (act === 'shortcut') { await call('shortcut', { app_id: id }); toast('Raccourcis recréés'); }
       if (act === 'icon') { toast("Recherche de l'icône…"); await call('icon', { app_id: id }); load(); }
@@ -572,7 +664,9 @@ async function launch(id) {
 // ---------- clics, clavier, déplacement de la fenêtre ----------
 document.addEventListener('click', (e) => {
   const w = e.target.closest('[data-win]'); if (w) { win(w.dataset.win); return; }
-  const v = e.target.closest('[data-view]'); if (v) { if (v.dataset.view === 'store') resetForm(); show(v.dataset.view); return; }
+  const v = e.target.closest('[data-view]'); if (v) { if (v.dataset.view === 'store') resetForm(); if (v.dataset.view === 'blocked') blApp = ''; show(v.dataset.view); return; }
+  const b = e.target.closest('[data-blocked]'); if (b) { e.stopPropagation(); showBlocked(b.dataset.blocked); return; }
+  if (e.target.closest('.rtab[data-view="blocked"]')) { showBlocked(''); return; }
   const m = e.target.closest('[data-menu]');
   if (m) { e.stopPropagation(); const r = m.getBoundingClientRect(); openMenu(m.dataset.menu, r.left, r.bottom + 4); return; }
   const o = e.target.closest('[data-open]'); if (o) launch(o.dataset.open);
@@ -597,7 +691,6 @@ $('#q').oninput = renderSearch;
 $('#rq').oninput = renderRight;
 $('#openData').onclick = () => call('open_data');
 $('#bell').onclick = () => { $('#bell').classList.add('spin'); toast('Mise à jour des listes de filtres…'); call('update_filters').catch(e => toast(e.message)); };
-$('#rtabBlocked').onclick = () => toast(`${fmt(S.apps.reduce((s, a) => s + blocked(a), 0))} éléments bloqués sur toutes tes apps`);
 
 // ---------- formulaire ajout / modification ----------
 let editing = null;
