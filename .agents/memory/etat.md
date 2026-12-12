@@ -1,16 +1,16 @@
-# État courant — mis à jour le 2026-12-11 22:21
+# État courant — mis à jour le 2026-12-12 16:24
 
 ## Objectif global
 Dashboard web (connexion admin / utilisateur) + Site vitrine / landing page, Application desktop (.exe / .dmg), API backend — détecté par Kosmos, à confirmer
 
 ## Tâche en cours
-Étape 9 : fait : app Android (APK), fermeture facile sur mobile (Retour x2, balayage des apps récentes), bouton pour rouvrir la barre latérale repliée, README refait résultat : 0.1.3 compilée et testée sur l'émulateur Android 16 — statut : TERMINÉ
+Étape 9 : fait : page d'erreur BoxStreamz (au lieu de celle d'Edge) quand un site ne répond pas, avec nouvel essai automatique résultat : 0.1.4 testée (adresse introuvable, page 404 du site gardée) — statut : TERMINÉ
 
 ## Fait récemment
 - Mémoire partagée `.agents/memory/`, graphe et hooks installés
 
 ## Prochaine étape exacte
-Retours de l'utilisateur sur la 0.1.3
+Retours de l'utilisateur sur la 0.1.4
 
 ## Action en cours au moment de l'arrêt (si applicable)
 - Commande / modification : aucune

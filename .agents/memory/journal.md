@@ -25,3 +25,7 @@ Chaque entrée indique l'agent qui l'a écrite.
 ## 2026-12-11 22:21 — Session préproduction — claude-code — Étape 9 : Clôture
 - fait : app Android (APK), fermeture facile sur mobile (Retour x2, balayage des apps récentes), bouton pour rouvrir la barre latérale repliée, README refait
 - résultat : 0.1.3 compilée et testée sur l'émulateur Android 16
+
+## 2026-12-12 16:24 — Session préproduction — claude-code — Étape 9 : Clôture
+- fait : page d'erreur BoxStreamz (au lieu de celle d'Edge) quand un site ne répond pas, avec nouvel essai automatique
+- résultat : 0.1.4 testée (adresse introuvable, page 404 du site gardée)

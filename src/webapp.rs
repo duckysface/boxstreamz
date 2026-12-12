@@ -6,7 +6,7 @@
 //! - prévention de pistage stricte de WebView2 + en-têtes Sec-GPC / DNT,
 //! - profil isolé par app (cookies, connexions).
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::HashSet,
     rc::Rc,
     time::{Duration, Instant},
@@ -38,6 +38,8 @@ enum Ev {
     Show,
     /// « Fermer complètement » demandé depuis le store.
     Quit,
+    /// Le site n'a pas pu être chargé (hors ligne, délai dépassé, adresse introuvable…).
+    LoadFailed { url: String, status: i32 },
 }
 
 const INIT_JS: &str = include_str!("../assets/inject.js");
@@ -124,6 +126,9 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
     let ipc_proxy = proxy.clone();
     let title_proxy = proxy.clone();
     let load_proxy = proxy.clone();
+    // Vrai juste avant d'afficher la page d'erreur de BoxStreamz (seule page hors du site permise).
+    let error_page = Rc::new(Cell::new(false));
+    let nav_error_page = error_page.clone();
 
     // Pas d'URL au départ : le site n'est chargé qu'une fois les filtres réseau en place.
     let webview = WebViewBuilder::new_with_web_context(&mut ctx)
@@ -132,6 +137,9 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
         .with_background_color((11, 13, 30, 255))
         .with_initialization_script_for_main_only(INIT_JS, true)
         .with_navigation_handler(move |url| {
+            if nav_error_page.replace(false) && !url.starts_with("http") {
+                return true;
+            }
             let ok = nav_allow.url_ok(&url);
             if !ok {
                 let host = config::host_of(&url).unwrap_or_else(|| url.clone());
@@ -170,6 +178,9 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
     let pending: Rc<RefCell<Vec<BlockedEntry>>> = Rc::new(RefCell::new(Vec::new()));
     if let Err(e) = unsafe { install_network_blocker(&webview, engine.clone(), allow.clone(), pending.clone(), proxy.clone()) } {
         eprintln!("blocage réseau indisponible : {e:?}");
+    }
+    if let Err(e) = unsafe { install_error_page(&webview, proxy.clone()) } {
+        eprintln!("page d'erreur indisponible : {e:?}");
     }
     // Reprend là où on s'était arrêté (film, page, compte) : dernière page du site, sinon l'accueil.
     // Cookies et connexions sont gardés par le profil propre à l'app (profiles/<id>).
@@ -232,6 +243,11 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
                 });
             }
             Event::UserEvent(Ev::Loaded) => remember_url(&webview, &allow, &app_id, &mut last_url),
+            Event::UserEvent(Ev::LoadFailed { url, status }) => {
+                let url = if url.starts_with("http") && allow.url_ok(&url) { url } else { last_url.clone() };
+                error_page.set(true);
+                let _ = webview.load_html(&error_html(&base_title, &url, status));
+            }
             Event::UserEvent(Ev::Fullscreen(on)) => {
                 window.set_fullscreen(on.then_some(Fullscreen::Borderless(None)));
             }
@@ -328,6 +344,107 @@ pub fn run(app: AppEntry) -> wry::Result<()> {
         }
     });
 }
+
+/// Remplace la page d'erreur intégrée (celle d'Edge) par une page BoxStreamz qui explique
+/// le problème et recharge le site toute seule dès qu'il répond.
+unsafe fn install_error_page(webview: &WebView, proxy: EventLoopProxy<Ev>) -> windows::core::Result<()> {
+    use webview2_com::{Microsoft::Web::WebView2::Win32::*, NavigationCompletedEventHandler, take_pwstr};
+    use windows::core::{BOOL, Interface, PWSTR};
+    let core = webview.webview();
+    unsafe {
+        if let Ok(settings) = core.Settings() {
+            let _ = settings.SetIsBuiltInErrorPageEnabled(false);
+        }
+        let mut token = 0i64;
+        core.add_NavigationCompleted(
+            &NavigationCompletedEventHandler::create(Box::new(move |sender, args| {
+                let Some(args) = args else { return Ok(()) };
+                let mut ok = BOOL::default();
+                args.IsSuccess(&mut ok)?;
+                if ok.as_bool() {
+                    return Ok(());
+                }
+                // Le serveur a répondu (404, 500…) : on garde la page du site.
+                if let Ok(a2) = args.cast::<ICoreWebView2NavigationCompletedEventArgs2>() {
+                    let mut code = 0i32;
+                    if a2.HttpStatusCode(&mut code).is_ok() && code > 0 {
+                        return Ok(());
+                    }
+                }
+                let mut status = COREWEBVIEW2_WEB_ERROR_STATUS::default();
+                args.WebErrorStatus(&mut status)?;
+                // Navigations annulées (blocage, clic suivant) : pas une panne du site.
+                if status == COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED
+                    || status == COREWEBVIEW2_WEB_ERROR_STATUS_CONNECTION_ABORTED
+                {
+                    return Ok(());
+                }
+                let url = sender
+                    .and_then(|s| {
+                        let mut p = PWSTR::null();
+                        s.Source(&mut p).ok().map(|_| take_pwstr(p))
+                    })
+                    .unwrap_or_default();
+                let _ = proxy.send_event(Ev::LoadFailed { url, status: status.0 });
+                Ok(())
+            })),
+            &mut token,
+        )?;
+    }
+    Ok(())
+}
+
+fn error_html(app: &str, url: &str, status: i32) -> String {
+    use webview2_com::Microsoft::Web::WebView2::Win32::*;
+    let s = COREWEBVIEW2_WEB_ERROR_STATUS(status);
+    let (title, text) = if s == COREWEBVIEW2_WEB_ERROR_STATUS_DISCONNECTED {
+        ("Pas de connexion Internet", "Ce PC n'est pas connecté. L'app se rechargera dès que la connexion revient.")
+    } else if s == COREWEBVIEW2_WEB_ERROR_STATUS_HOST_NAME_NOT_RESOLVED {
+        ("Adresse introuvable", "Le nom du site n'a pas été trouvé. Le site a peut-être changé d'adresse, ou le réseau de ce PC le bloque.")
+    } else if s == COREWEBVIEW2_WEB_ERROR_STATUS_TIMEOUT || s == COREWEBVIEW2_WEB_ERROR_STATUS_SERVER_UNREACHABLE || s == COREWEBVIEW2_WEB_ERROR_STATUS_CANNOT_CONNECT || s == COREWEBVIEW2_WEB_ERROR_STATUS_CONNECTION_RESET {
+        ("Le site ne répond pas", "Le site est peut-être en panne, ou le réseau de ce PC (pare-feu, antivirus, box, proxy) bloque la connexion. Si le site marche dans un navigateur sur ce même PC, réessaie ici.")
+    } else if (COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_COMMON_NAME_IS_INCORRECT.0..=COREWEBVIEW2_WEB_ERROR_STATUS_CLIENT_CERTIFICATE_CONTAINS_ERRORS.0).contains(&status) {
+        ("Connexion non sécurisée", "Le certificat du site n'est pas valide. Vérifie la date et l'heure de ce PC, puis réessaie.")
+    } else {
+        ("Le site n'a pas pu s'ouvrir", "Une erreur réseau a empêché le chargement. Réessaie dans un instant.")
+    };
+    let esc = |t: &str| t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;");
+    let host = config::host_of(url).unwrap_or_default();
+    ERROR_HTML
+        .replace("{APP}", &esc(app))
+        .replace("{TITLE}", title)
+        .replace("{TEXT}", text)
+        .replace("{HOST}", &esc(&host))
+        .replace("{URL_JSON}", &serde_json::to_string(url).unwrap_or_else(|_| "\"\"".into()).replace('<', "\\u003c"))
+}
+
+const ERROR_HTML: &str = r##"<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{APP}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#0b0d1e;color:#eceefb;font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+body{display:grid;place-items:center;padding:24px;box-sizing:border-box;background:radial-gradient(60% 50% at 30% 20%,rgba(21,80,245,.18),transparent 70%),#0b0d1e}
+main{max-width:460px;text-align:left}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);margin-bottom:22px}
+h1{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:650;letter-spacing:-.01em}
+p{margin:0 0 6px;color:#a9adc9}
+.host{font-family:"Cascadia Mono",Consolas,monospace;font-size:13px;color:#7f84a8;margin-bottom:24px}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 22px;background:#eceefb;color:#0b0d1e;cursor:pointer}
+button:hover{background:#fff}button:focus-visible{outline:2px solid #4d7dff;outline-offset:3px}
+#st{font-size:13px;color:#7f84a8}
+</style></head><body><main>
+<div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a9adc9" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.6a10 10 0 0 1 14 0"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="M3 3l18 18"/></svg></div>
+<h1>{TITLE}</h1><p>{TEXT}</p><p class="host">{HOST}</p>
+<div class="row"><button id="retry">Réessayer</button><span id="st" aria-live="polite"></span></div>
+</main><script>
+const url={URL_JSON};let n=15,t;
+const go=()=>{document.getElementById('st').textContent='Chargement…';location.replace(url)};
+document.getElementById('retry').onclick=go;
+addEventListener('online',go);
+const tick=()=>{if(--n<=0){go();return}document.getElementById('st').textContent='Nouvel essai dans '+n+' s';t=setTimeout(tick,1000)};
+if(url)tick();
+</script></body></html>"##;
 
 /// Met en pause les vidéos et sons de la page (cadre principal) avant la veille.
 const PAUSE_MEDIA_JS: &str = "document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}})";
